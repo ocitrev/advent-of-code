@@ -36,15 +36,8 @@ rust release='':
 zig steps='' release='' cpp='' *options:
     zig build --prefix build/zig {{ steps }} {{ release }} {{ cpp }} {{ options }}
 
-@_odin-configure:
-    {{ if path_exists("build/odin") == 'false' { 'mkdir -p build/odin' } else { '' } }}
-
-_odin-build name file: _odin-configure
-    odin build {{ file }} -file -out:build/odin/{{ name }}{{ exe-ext }}
-
-odin-2019-2: (_odin-build '2019-2' 'src/2019/day2.odin')
-
-odin: odin-2019-2
+odin steps='':
+    ninja -f odin.ninja {{ steps }}
 
 pull:
     git pull --recurse-submodules

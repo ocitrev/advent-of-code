@@ -23,7 +23,7 @@ main :: proc() {
 
     p2 := part2(input[:])
     fmt.printfln("  Part 2: %v", p2)
-    assert(8609 == p2)
+    assert(8_609 == p2)
 }
 
 run_and_get_value :: proc(memory: []int, result: int) -> int {

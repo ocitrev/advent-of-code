@@ -15,6 +15,15 @@
 				"TERM": "dumb"
 			},
 			"shell_cmd": "pwsh -noni -nop -f zig-debug.ps1 -build \"$file\""
-		}
+		},
+		{
+			"name": "Odin",
+			"selector": "source.odin",
+			"working_dir": "$project_path",
+			"env": {
+				"TERM": "dumb"
+			},
+			"shell_cmd": "ninja -f odin.ninja",
+		},
 	]
 }
