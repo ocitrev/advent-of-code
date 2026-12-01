@@ -10,6 +10,7 @@
 - [2023](https://adventofcode.com/2023)
 - [2024](https://adventofcode.com/2024)
 - [2025](https://adventofcode.com/2025)
+- [2026](https://adventofcode.com/2026)
 
 # Comment faire
 
@@ -23,19 +24,19 @@ Prérequis pour le C++
 
 Compilation
 
-    ./build-cpp
+    just cpp
 
 Exécution de tous les projets
 
-    ./build-cpp -t run
+    just cpp run
 
 Exécution des solutions d'une année (exemple : 2019)
 
-    ./build-cpp -t run-2019
+    just cpp run-2019
 
 Exécution d’un jour particulier (exemple : 2019 — jour 2)
 
-    ./build-cpp -t run-2019-2
+    just cpp run-2019-2
 
 ## Projets Zig
 
@@ -43,23 +44,23 @@ Exécution d’un jour particulier (exemple : 2019 — jour 2)
 
 Compilation
 
-    ./zig-build
+    just zig
 
 Pour executer tous les projets
 
-    ./zig-build run
+    just zig run
 
 Exécution des tests unitaires
 
-    ./zig-build test
+    just zig test
 
 Exécution d'une année (exemple : 2024)
 
-    ./zig-build run-2024
+    just zig run-2024
 
 Exécution d’un jour particulier (exemple : 2016 — jour 5)
 
-    ./zig-build run-2016-5
+    just zig run-2016-5
 
 ## Projets Rust
 
