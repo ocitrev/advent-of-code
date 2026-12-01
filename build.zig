@@ -133,12 +133,11 @@ const Aoc = struct {
             exe.root_module.addImport("utils", utils);
         }
 
-        self.addCImports(b, params, exe.root_module);
-
         // input file
         const input_file = b.path(b.fmt("inputs/{}/day{}.txt", .{ self.year, self.day }));
         exe.root_module.addAnonymousImport("input", .{ .root_source_file = input_file });
 
+        self.addCImports(b, params, exe.root_module);
         self.addZigDeps(b, params, exe);
         self.addRunSteps(b, runStep, exe);
     }

@@ -5,7 +5,7 @@
 
 param(
     [int]$Year = [datetime]::Now.Year,
-    [int]$Day = [datetime]::Now.AddHours(+1).Day,
+    [int]$Day = [datetime]::Now.AddHours(+2).Day,
 
     [parameter(parametersetname='cpp')]
     [switch]$Cpp,
@@ -14,7 +14,10 @@ param(
     [switch]$Zig,
 
     [parameter(parametersetname='rust')]
-    [switch]$Rust
+    [switch]$Rust,
+
+    [parameter(parametersetname='odin')]
+    [switch]$Odin
 )
 
 function get-year-folder
@@ -291,11 +294,50 @@ namespace example
     }
 }
 
+function create-odin
+{
+    $fileContents = @"
+package day$Day
+
+import utils "../odin-utils"
+import "core:fmt"
+
+INPUT :: #load("../../inputs/$Year/day$Day.txt", string)
+
+main :: proc() {
+    // https://adventofcode.com/$Year/day/$Day
+    fmt.println("Day $Day, ${Year}: ")
+
+    part1 := part1()
+    fmt.printfln("  Part 1: %v", part1)
+    // assert( == part1)
+
+    part2 := part2()
+    fmt.printfln("  Part 2: %v", part2)
+    // assert( == part2)
+}
+
+part1 :: proc() -> int {
+    return 0
+}
+
+part2 :: proc() -> int {
+    return 0
+}
+"@
+
+    $folder = get-year-folder
+    $filePath = Join-Path $folder "day$day.odin"
+
+    Set-Content -path $filePath -Value $fileContents -Encoding utf8
+}
+
 switch ($pscmdlet.ParameterSetName)
 {
     'zig' { create-zig }
     'rust' { create-rust }
     'cpp' { create-cpp }
+    'odin' { create-odin }
     default { throw "Unknown parameter set: $($pscmdlet.ParameterSetName)" }
 }
 

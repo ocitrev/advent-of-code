@@ -23,7 +23,7 @@
 			"env": {
 				"TERM": "dumb"
 			},
-			"shell_cmd": "ninja -f odin.ninja",
+			"shell_cmd": "pwsh -nop -f build-odin.ps1 \"$file\"",
 		},
 	]
 }

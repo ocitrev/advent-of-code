@@ -1,11 +1,11 @@
-set windows-shell := ["C:\\Program Files\\Git\\bin\\sh.exe", "-uc"]
-
 zig-cache-dir := "build/zig/.cache"
 export ZIG_LOCAL_CACHE_DIR := zig-cache-dir
 export ZIG_GLOBAL_CACHE_DIR := zig-cache-dir
 export NINJA_STATUS := '[%s/%t %p :: %e] '
 configure-cpp := "cmake -G 'Ninja Multi-Config' -S . -B build/cpp -DCMAKE_C_COMPILER='zig;cc' -DCMAKE_CXX_COMPILER='zig;c++'"
 exe-ext := if os() == 'windows' { '.exe' } else { '' }
+
+alias p := pull
 
 [private]
 defafult:
@@ -37,10 +37,10 @@ zig steps='' release='' cpp='' *options:
     zig build --prefix build/zig {{ steps }} {{ release }} {{ cpp }} {{ options }}
 
 odin steps='':
-    ninja -f odin.ninja {{ steps }}
+    pwsh -nop -f build-odin.ps1
 
 pull:
-    git pull --recurse-submodules
+    git pull --recurse-submodules --autostash
 
 show-leaderboard:
     python3 inputs/leaderboard.py
