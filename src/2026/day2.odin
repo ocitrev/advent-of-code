@@ -4,6 +4,7 @@ import utils "../odin-utils"
 import "core:fmt"
 import "core:slice"
 import "core:unicode/utf8"
+import "core:strings"
 
 INPUT :: #load("../../inputs/2026/day2.txt", string)
 
@@ -50,17 +51,25 @@ part1 :: proc(program: string) -> int {
     return dist
 }
 
-part2 :: proc(program: string) -> int {
-    sort_order := "rvbgyo"
+get_sort_value :: proc(r: rune) -> int {
+    switch r {
+        case 'r': return 0
+        case 'v': return 1
+        case 'b': return 2
+        case 'g': return 3
+        case 'y': return 4
+        case 'o': return 5
+        case: panic("Invalid input")
+    }
+}
 
-    runes := make([dynamic]rune)
+part2 :: proc(program: string) -> int {
+    runes := utf8.string_to_runes(strings.trim_right(program, "\r\n"))
     defer delete(runes)
 
-    for ref in sort_order {
-        for c in program {
-            if c == ref do append(&runes, c)
-        }
-    }
+    slice.sort_by(runes, proc(a, b: rune) -> bool {
+        return get_sort_value(a) < get_sort_value(b)
+    })
 
     sorted := utf8.runes_to_string(runes[:])
     defer delete(sorted)
