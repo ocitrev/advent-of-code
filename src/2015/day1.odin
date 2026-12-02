@@ -4,6 +4,19 @@ import "core:fmt"
 
 INPUT :: #load("../../inputs/2015/day1.txt", string)
 
+main :: proc() {
+    // https://adventofcode.com/2015/day/1
+    fmt.println("Day 1, 2015: Not Quite Lisp")
+
+    part1 := get_depth(INPUT)
+    fmt.printfln("  Part 1: %v", part1)
+    assert(232 == part1)
+
+    part2 := get_pos_at_depth(INPUT, -1)
+    fmt.printfln("  Part 1: %v", part2)
+    assert(1783 == part2)
+}
+
 get_depth :: proc(text: string) -> int {
     depth := 0
     for c in text {
@@ -37,26 +50,18 @@ get_pos_at_depth :: proc(text: string, depth: int) -> int {
     return 0
 }
 
-main :: proc() {
-    // https://adventofcode.com/2015/day/1
-    fmt.println("Day 1, 2015: Not Quite Lisp")
+import "core:testing"
 
-    assert(0 == get_depth("(())"));
-    assert(0 == get_depth("()()"));
-    assert(3 == get_depth("((("));
-    assert(3 == get_depth("(()(()("));
-    assert(-1 == get_depth("())"));
-    assert(-1 == get_depth("))("));
-    assert(-3 == get_depth(")))"));
-    assert(-3 == get_depth(")())())"));
-    assert(1 == get_pos_at_depth(")", -1));
-    assert(5 == get_pos_at_depth("()())", -1));
-
-    part1 := get_depth(INPUT)
-    fmt.printfln("  Part 1: %v", part1)
-    assert(232 == part1)
-
-    part2 := get_pos_at_depth(INPUT, -1)
-    fmt.printfln("  Part 1: %v", part2)
-    assert(1783 == part2)
+@(test)
+example :: proc(t: ^testing.T) {
+    testing.expect_value(t, get_depth("(())"), 0);
+    testing.expect_value(t, get_depth("()()"), 0);
+    testing.expect_value(t, get_depth("((("), 3);
+    testing.expect_value(t, get_depth("(()(()("), 3);
+    testing.expect_value(t, get_depth("())"), -1);
+    testing.expect_value(t, get_depth("))("), -1);
+    testing.expect_value(t, get_depth(")))"), -3);
+    testing.expect_value(t, get_depth(")())())"), -3);
+    testing.expect_value(t, get_pos_at_depth(")", -1), 1);
+    testing.expect_value(t, get_pos_at_depth("()())", -1), 5);
 }

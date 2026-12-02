@@ -24,6 +24,17 @@
 				"TERM": "dumb"
 			},
 			"shell_cmd": "pwsh -nop -f build-odin.ps1 \"$file\"",
+			"variants": [
+				{
+					"name": "Run",
+					"shell_cmd": "pwsh -nop -f build-odin.ps1 \"$file\"",
+				},
+				{
+					"name": "Test",
+					"shell_cmd": "pwsh -nop -f build-odin.ps1 \"$file\" -test",
+					"quiet": true,
+				},
+			],
 		},
 	]
 }

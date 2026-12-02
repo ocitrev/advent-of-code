@@ -13,10 +13,6 @@ main :: proc() {
 
     input := utils.split_integers(INPUT, "\n")
 
-    example := []int{57,57,55,57,76,78,57,45,43,78,43,76,43,78,57,45,57,76,43,43,76}
-    assert(186_276 == part1(example))
-    assert(193_050 == part2(example))
-
     part1 := part1(input[:])
     fmt.printfln("  Part 1: %v", part1)
     assert(100_387_260 == part1);
@@ -34,12 +30,15 @@ pair :: struct {
 part1 :: proc(input: []int) -> int {
 
     counts := make(map[int]int)
+    defer delete(counts)
 
     for n in input {
         counts[n] += 1
     }
 
     calculated := make([dynamic]pair)
+    defer delete(calculated)
+
     for k,v in counts {
         append(&calculated, pair{k,v})
     }
@@ -53,12 +52,15 @@ part1 :: proc(input: []int) -> int {
 
 part2 :: proc(input: []int) -> int {
     counts := make(map[int]int)
+    defer delete(counts)
 
     for n in input {
         counts[n] += 1
     }
 
     calculated := make([dynamic]pair)
+    defer delete(calculated)
+
     for k,v in counts {
         append(&calculated, pair{k,v})
     }
@@ -68,4 +70,13 @@ part2 :: proc(input: []int) -> int {
     })
 
     return calculated[0].value * calculated[1].value * calculated[2].value
+}
+
+import "core:testing"
+
+@(test)
+example :: proc(t: ^testing.T) {
+    example := []int{57,57,55,57,76,78,57,45,43,78,43,76,43,78,57,45,57,76,43,43,76}
+    testing.expect_value(t, part1(example), 186_276)
+    testing.expect_value(t, part2(example), 193_050)
 }

@@ -324,6 +324,14 @@ part1 :: proc() -> int {
 part2 :: proc() -> int {
     return 0
 }
+
+import "core:testing"
+
+@(test)
+example :: proc(t: ^testing.T) {
+    testing.expect_value(t, part1(), 0)
+    testing.expect_value(t, part2(), 0)
+}
 "@
 
     $folder = get-year-folder

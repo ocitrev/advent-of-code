@@ -2,12 +2,12 @@
 
 [cmdletbinding()]
 param(
-    [string]$File
+    [string]$File,
+    [switch]$Test
 )
 
 set-strictmode -v latest
 $ErrorActionPreference = 'stop'
-
 
 function BuildAndRun
 {
@@ -47,6 +47,11 @@ function BuildAndRun
     & $exe
 }
 
+if ($Test)
+{
+    odin test $File -file -define:ODIN_TEST_LOG_LEVEL=warning -debug
+    exit 1
+}
 
 if ($File)
 {

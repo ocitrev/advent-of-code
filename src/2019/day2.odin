@@ -9,11 +9,6 @@ main :: proc() {
     // https://adventofcode.com/2019/day/2
     fmt.println("Day 2, 2019: 1202 Program Alarm");
 
-    assert(2 == run_and_get_value([]int{1, 0, 0, 0, 99}, 0))
-    assert(6 == run_and_get_value([]int{2, 3, 0, 3, 99}, 3))
-    assert(9801 == run_and_get_value([]int{2, 4, 4, 5, 99, 0}, 5))
-    assert(30 == run_and_get_value([]int{1, 1, 1, 4, 99, 5, 6, 0, 99}, 0))
-
     input := utils.split_integers(INPUT, ",")
     defer delete(input)
 
@@ -56,4 +51,14 @@ part2 :: proc(input: []int) -> int {
     }
 
     return 0
+}
+
+import "core:testing"
+
+@(test)
+example :: proc(t: ^testing.T) {
+    testing.expect_value(t, run_and_get_value([]int{1, 0, 0, 0, 99}, 0), 2)
+    testing.expect_value(t, run_and_get_value([]int{2, 3, 0, 3, 99}, 3), 6)
+    testing.expect_value(t, run_and_get_value([]int{2, 4, 4, 5, 99, 0}, 5), 9801)
+    testing.expect_value(t, run_and_get_value([]int{1, 1, 1, 4, 99, 5, 6, 0, 99}, 0), 30)
 }
