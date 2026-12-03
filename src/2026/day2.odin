@@ -1,6 +1,5 @@
 package day2
 
-import utils "../odin-utils"
 import "core:fmt"
 import "core:slice"
 import "core:unicode/utf8"
@@ -12,11 +11,13 @@ main :: proc() {
     // https://adventofcode.com/2026/day/2
     fmt.println("Day 2, 2026: Fulminating Farmland")
 
-    part1 := part1(INPUT[:])
+    input := strings.trim_right(INPUT, "\n")
+
+    part1 := part1(input)
     fmt.printfln("  Part 1: %v", part1)
     assert(3397 == part1)
 
-    part2 := part2(INPUT[:])
+    part2 := part2(input)
     fmt.printfln("  Part 2: %v", part2)
     assert(5515 == part2)
 }
@@ -64,7 +65,7 @@ get_sort_value :: proc(r: rune) -> int {
 }
 
 part2 :: proc(program: string) -> int {
-    runes := utf8.string_to_runes(strings.trim_right(program, "\r\n"))
+    runes := utf8.string_to_runes(program)
     defer delete(runes)
 
     slice.sort_by(runes, proc(a, b: rune) -> bool {

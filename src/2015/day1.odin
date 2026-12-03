@@ -1,6 +1,7 @@
 package day1
 
 import "core:fmt"
+import "core:strings"
 
 INPUT :: #load("../../inputs/2015/day1.txt", string)
 
@@ -8,11 +9,13 @@ main :: proc() {
     // https://adventofcode.com/2015/day/1
     fmt.println("Day 1, 2015: Not Quite Lisp")
 
-    part1 := get_depth(INPUT)
+    input := strings.trim_right(INPUT, "\n")
+
+    part1 := get_depth(input)
     fmt.printfln("  Part 1: %v", part1)
     assert(232 == part1)
 
-    part2 := get_pos_at_depth(INPUT, -1)
+    part2 := get_pos_at_depth(input, -1)
     fmt.printfln("  Part 1: %v", part2)
     assert(1783 == part2)
 }

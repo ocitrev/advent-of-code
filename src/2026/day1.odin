@@ -12,6 +12,7 @@ main :: proc() {
     fmt.println("Day 1, 2026: Dusty Shed")
 
     input := utils.split_integers(INPUT, "\n")
+    defer delete(input)
 
     part1 := part1(input[:])
     fmt.printfln("  Part 1: %v", part1)

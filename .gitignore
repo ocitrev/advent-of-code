@@ -1,16 +1,12 @@
-﻿################################################################################
-# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
-################################################################################
-
-/build/
+*.sublime-workspace
+.cache/
+.ninja_log
 .vs/
 .vscode/
 .zig-cache/
-.cache/
-.ninja_log
-zig-out/
-zig-pkg/
-target/
+/build/
 Cargo.lock
 tags
-*.sublime-workspace
+target/
+zig-out/
+zig-pkg/

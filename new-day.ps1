@@ -301,12 +301,15 @@ package day$Day
 
 import utils "../odin-utils"
 import "core:fmt"
+import "core:strings"
 
 INPUT :: #load("../../inputs/$Year/day$Day.txt", string)
 
 main :: proc() {
     // https://adventofcode.com/$Year/day/$Day
     fmt.println("Day $Day, ${Year}: ")
+
+    input := strings.trim_right(INPUT, "\n")
 
     part1 := part1()
     fmt.printfln("  Part 1: %v", part1)

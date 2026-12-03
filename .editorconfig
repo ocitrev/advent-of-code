@@ -21,3 +21,7 @@ end_of_line = lf
 
 [*.cmd]
 end_of_line = crlf
+
+[.gitignore]
+charset = utf-8
+end_of_line = lf
