@@ -4,7 +4,8 @@
 [cmdletbinding()]
 param(
     [string]$File,
-    [switch]$Test
+    [switch]$Test,
+    [switch]$Release
 )
 
 set-strictmode -v latest
@@ -16,7 +17,9 @@ function BuildAndRun
         [string]$File
     )
 
+    $mode = if ($Release) { '-o:speed' } else { '-debug' }
     $hash = get-filehash $File | select -exp hash
+    $hash = "$mode-$hash"
 
     $year = Split-Path -Leaf (Split-Path -Parent $File)
     $day = if ([io.path]::GetFileNameWithoutExtension($File) -match '\d+$') {
@@ -49,8 +52,9 @@ function BuildAndRun
             $File
             '-file'
             "-out:$exe"
-            '-debug'
+            $mode
         )
+
         write-verbose "odin $($odinArgs -join ' ')"
         odin @odinArgs
 
