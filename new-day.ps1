@@ -1,7 +1,7 @@
 #!/usr/bin/env pwsh
 #requires -version 7
 
-[CmdletBinding(defaultparametersetname='zig')]
+[CmdletBinding(defaultparametersetname='odin')]
 
 param(
     [int]$Year = [datetime]::Now.Year,
@@ -22,7 +22,7 @@ param(
 
 function get-year-folder
 {
-    $folder = Join-Path $PSScriptRoot Src $Year
+    $folder = Join-Path $PSScriptRoot src $Year
 
     if (-not (Test-Path $folder))
     {
