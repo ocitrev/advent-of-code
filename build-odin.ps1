@@ -24,11 +24,19 @@ function BuildAndRun
     }
 
     $buildDir = join-path $PSScriptRoot build odin
-    $exe = join-path $buildDir "$year-$day.exe"
+
+    if ($IsWindows) {
+        $exe = join-path $buildDir "$year-$day.exe"
+        $lastBuild = "${exe}:last-build"
+    } else {
+        $exe = join-path $buildDir "$year-$day"
+        $lastBuild = "${exe}.last-build"
+    }
+
     $null = New-Item -Type Directory $buildDir -ErrorAction Ignore
 
     if (test-path $exe) {
-        $prev = try { get-content "${exe}:last-build" } catch { $null }
+        $prev = try { get-content $lastBuild } catch { $null }
         $needBuild = $hash -ne $prev
     } else {
         $needBuild = $true
@@ -42,7 +50,7 @@ function BuildAndRun
             return
         }
 
-        $hash > "${exe}:last-build"
+        Set-Content -Path $lastBuild -Value $hash -NoNewLine
     }
 
     & $exe
