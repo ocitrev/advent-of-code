@@ -44,7 +44,15 @@ function BuildAndRun
 
     if ($needBuild)
     {
-        odin build $File -file -out:$exe -debug
+        $odinArgs = @(
+            'build'
+            $File
+            '-file'
+            "-out:$exe"
+            '-debug'
+        )
+        write-verbose "odin $($odinArgs -join ' ')"
+        odin @odinArgs
 
         if ($lastexitcode -ne 0) {
             return
@@ -58,7 +66,15 @@ function BuildAndRun
 
 if ($Test)
 {
-    odin test $File -file -define:ODIN_TEST_LOG_LEVEL=warning -debug
+    $odinArgs = @(
+        'test'
+        $File
+        '-file'
+        '-define:ODIN_TEST_LOG_LEVEL=warning'
+        '-debug'
+    )
+    write-verbose "odin $($odinArgs -join ' ')"
+    odin @odinArgs
     exit 1
 }
 
