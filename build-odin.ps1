@@ -1,11 +1,20 @@
 #!/usr/bin/env pwsh
 #requires -version 7
 
-[cmdletbinding()]
+[cmdletbinding(DefaultParameterSetName='run')]
 param(
+    [parameter(Position=0, ParameterSetName='run')]
     [string]$File,
-    [switch]$Test,
-    [switch]$Release
+
+    [parameter(ParameterSetName='run')]
+    [Alias('R')]
+    [switch]$Release,
+
+    [parameter(Position=0, Mandatory=$true, ParameterSetName='test')]
+    [string]$Test,
+
+    [parameter(Position=0, Mandatory=$true, ParameterSetName='check')]
+    [string]$Check
 )
 
 set-strictmode -v latest
@@ -68,26 +77,38 @@ function BuildAndRun
     & $exe
 }
 
-if ($Test)
+if ($PSCmdLet.ParameterSetName -eq 'run')
+{
+    if ($file) {
+        BuildAndRun $File
+    } else {
+        get-childitem day*.odin -rec | % {
+            BuildAndRun $_
+        }
+    }
+}
+elseif ($PSCmdLet.ParameterSetName -eq 'test')
 {
     $odinArgs = @(
         'test'
-        $File
+        $Test
         '-file'
         '-define:ODIN_TEST_LOG_LEVEL=warning'
-        '-debug'
     )
     write-verbose "odin $($odinArgs -join ' ')"
     odin @odinArgs
-    exit 1
+    exit $lastexitcode
 }
-
-if ($File)
+elseif ($PSCmdLet.ParameterSetName -eq 'check')
 {
-    BuildAndRun $File
-    return
-}
-
-get-childitem day*.odin -rec -pv file | % {
-    BuildAndRun $file
+    $odinArgs = @(
+        'check'
+        $Check
+        '-file'
+        '-vet'
+        '-strict-style'
+    )
+    write-verbose "odin $($odinArgs -join ' ')"
+    odin @odinArgs
+    exit $lastexitcode
 }
