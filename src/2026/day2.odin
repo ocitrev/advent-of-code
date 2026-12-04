@@ -35,8 +35,8 @@ part1 :: proc(program: string) -> int {
             continue
         }
 
-        for c, i in order {
-            if next == c {
+        for r, i in order {
+            if next == r {
                 delta: int
                 if i > offset {
                     delta = i - offset
@@ -54,13 +54,13 @@ part1 :: proc(program: string) -> int {
 
 get_sort_value :: proc(r: rune) -> int {
     switch r {
-        case 'r': return 0
-        case 'v': return 1
-        case 'b': return 2
-        case 'g': return 3
-        case 'y': return 4
-        case 'o': return 5
-        case: panic("Invalid input")
+    case 'r': return 0
+    case 'v': return 1
+    case 'b': return 2
+    case 'g': return 3
+    case 'y': return 4
+    case 'o': return 5
+    case: panic("Invalid input")
     }
 }
 

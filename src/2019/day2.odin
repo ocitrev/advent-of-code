@@ -7,7 +7,7 @@ INPUT :: #load("../../inputs/2019/day2.txt", string)
 
 main :: proc() {
     // https://adventofcode.com/2019/day/2
-    fmt.println("Day 2, 2019: 1202 Program Alarm");
+    fmt.println("Day 2, 2019: 1202 Program Alarm")
 
     input := utils.split_integers(INPUT, ",")
     defer delete(input)

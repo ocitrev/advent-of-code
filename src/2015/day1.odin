@@ -33,8 +33,8 @@ get_depth :: proc(text: string) -> int {
 }
 
 get_pos_at_depth :: proc(text: string, depth: int) -> int {
-    pos := 0;
-    current_depth := 0;
+    pos := 0
+    current_depth := 0
 
     for c in text {
         pos += 1
@@ -46,7 +46,7 @@ get_pos_at_depth :: proc(text: string, depth: int) -> int {
         }
 
         if depth == current_depth {
-            return pos;
+            return pos
         }
     }
 
@@ -57,14 +57,14 @@ import "core:testing"
 
 @(test)
 example :: proc(t: ^testing.T) {
-    testing.expect_value(t, get_depth("(())"), 0);
-    testing.expect_value(t, get_depth("()()"), 0);
-    testing.expect_value(t, get_depth("((("), 3);
-    testing.expect_value(t, get_depth("(()(()("), 3);
-    testing.expect_value(t, get_depth("())"), -1);
-    testing.expect_value(t, get_depth("))("), -1);
-    testing.expect_value(t, get_depth(")))"), -3);
-    testing.expect_value(t, get_depth(")())())"), -3);
-    testing.expect_value(t, get_pos_at_depth(")", -1), 1);
-    testing.expect_value(t, get_pos_at_depth("()())", -1), 5);
+    testing.expect_value(t, get_depth("(())"), 0)
+    testing.expect_value(t, get_depth("()()"), 0)
+    testing.expect_value(t, get_depth("((("), 3)
+    testing.expect_value(t, get_depth("(()(()("), 3)
+    testing.expect_value(t, get_depth("())"), -1)
+    testing.expect_value(t, get_depth("))("), -1)
+    testing.expect_value(t, get_depth(")))"), -3)
+    testing.expect_value(t, get_depth(")())())"), -3)
+    testing.expect_value(t, get_pos_at_depth(")", -1), 1)
+    testing.expect_value(t, get_pos_at_depth("()())", -1), 5)
 }

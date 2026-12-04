@@ -3,7 +3,6 @@ package day1
 import utils "../odin-utils"
 import "core:fmt"
 import "core:slice"
-import "core:sort"
 
 INPUT :: #load("../../inputs/2026/day1.txt", string)
 
@@ -16,11 +15,11 @@ main :: proc() {
 
     part1 := part1(input[:])
     fmt.printfln("  Part 1: %v", part1)
-    assert(100_387_260 == part1);
+    assert(100_387_260 == part1)
 
     part2 := part2(input[:])
     fmt.printfln("  Part 2: %v", part2)
-    assert(259_561_484 == part2);
+    assert(259_561_484 == part2)
 }
 
 pair :: struct {
