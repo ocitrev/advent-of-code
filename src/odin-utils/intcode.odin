@@ -35,6 +35,7 @@ cpu_init :: proc(memory: []int, input_func: proc() -> int = nil, output_func: pr
 
 cpu_delete :: proc(cpu: ^CPU) {
     delete(cpu.memory)
+    cpu.memory = nil
 }
 
 cpu_read_instruction :: proc(cpu: ^CPU) -> (OpCode, int) {

@@ -31,6 +31,7 @@ Grid :: struct {
 
 grid_delete :: proc(grid: ^Grid) {
     delete(grid.data)
+    grid.data = nil
 }
 
 parse_grid :: proc(input: string) -> Grid {
@@ -84,7 +85,6 @@ part1 :: proc(input: string) -> int {
     defer grid_delete(&grid)
     return count_squares(&grid)
 }
-
 
 count_rotated_squares :: proc(grid: ^Grid) -> int {
     total := 0
