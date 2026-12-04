@@ -312,11 +312,11 @@ main :: proc() {
     input := strings.trim_right(INPUT, "\n")
 
     part1 := part1()
-    fmt.printfln("  Part 1: %v", part1)
+    utils.print_ans(.Part1, part1)
     // assert( == part1)
 
     part2 := part2()
-    fmt.printfln("  Part 2: %v", part2)
+    utils.print_ans(.Part2, part2)
     // assert( == part2)
 }
 

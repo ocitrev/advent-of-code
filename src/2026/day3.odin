@@ -1,5 +1,6 @@
 package day3
 
+import utils "../odin-utils"
 import "core:fmt"
 
 INPUT :: #load("../../inputs/2026/day3.txt", string)
@@ -9,11 +10,11 @@ main :: proc() {
     fmt.println("Day 3, 2026: Foggy Forest")
 
     part1 := part1(INPUT)
-    fmt.printfln("  Part 1: %v", part1)
+    utils.print_ans(.Part1, part1)
     assert(306 == part1)
 
     part2 := part2(INPUT)
-    fmt.printfln("  Part 2: %v", part2)
+    utils.print_ans(.Part2, part2)
     assert(1254 == part2)
 }
 
@@ -60,7 +61,7 @@ parse_grid :: proc(input: string) -> Grid {
     return Grid{data, w, y}
 }
 
-count_squares :: proc(grid: ^Grid) -> int {
+count_squares :: proc(grid: Grid) -> int {
     total := 0
 
     for a in grid.data {
@@ -83,10 +84,10 @@ count_squares :: proc(grid: ^Grid) -> int {
 part1 :: proc(input: string) -> int {
     grid := parse_grid(input)
     defer grid_delete(&grid)
-    return count_squares(&grid)
+    return count_squares(grid)
 }
 
-count_rotated_squares :: proc(grid: ^Grid) -> int {
+count_rotated_squares :: proc(grid: Grid) -> int {
     total := 0
 
     for a in grid.data {
@@ -114,7 +115,7 @@ count_rotated_squares :: proc(grid: ^Grid) -> int {
 part2 :: proc(input: string) -> int {
     grid := parse_grid(input)
     defer grid_delete(&grid)
-    return count_rotated_squares(&grid)
+    return count_rotated_squares(grid)
 }
 
 import "core:testing"

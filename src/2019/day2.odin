@@ -13,11 +13,11 @@ main :: proc() {
     defer delete(input)
 
     p1 := part1(input[:])
-    fmt.printfln("  Part 1: %v", p1)
+    utils.print_ans(.Part1, p1)
     assert(3_706_713 == p1)
 
     p2 := part2(input[:])
-    fmt.printfln("  Part 2: %v", p2)
+    utils.print_ans(.Part2, p2)
     assert(8_609 == p2)
 }
 

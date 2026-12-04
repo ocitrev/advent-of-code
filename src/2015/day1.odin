@@ -1,5 +1,6 @@
 package day1
 
+import utils "../odin-utils"
 import "core:fmt"
 import "core:strings"
 
@@ -12,11 +13,11 @@ main :: proc() {
     input := strings.trim_right(INPUT, "\n")
 
     part1 := get_depth(input)
-    fmt.printfln("  Part 1: %v", part1)
+    utils.print_ans(.Part1, part1)
     assert(232 == part1)
 
     part2 := get_pos_at_depth(input, -1)
-    fmt.printfln("  Part 1: %v", part2)
+    utils.print_ans(.Part2, part2)
     assert(1783 == part2)
 }
 
