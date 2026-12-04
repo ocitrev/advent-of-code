@@ -4,7 +4,7 @@
 [cmdletbinding(DefaultParameterSetName='run')]
 param(
     [parameter(Position=0, ParameterSetName='run')]
-    [string]$File,
+    [string]$Run,
 
     [parameter(ParameterSetName='run')]
     [Alias('R')]
@@ -79,10 +79,10 @@ function BuildAndRun
 
 if ($PSCmdLet.ParameterSetName -eq 'run')
 {
-    if ($file) {
-        BuildAndRun $File
+    if ($Run) {
+        BuildAndRun $Run
     } else {
-        get-childitem day*.odin -rec | % {
+        get-childitem src/day*.odin -rec | % {
             BuildAndRun $_
         }
     }
