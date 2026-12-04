@@ -307,7 +307,7 @@ INPUT :: #load("../../inputs/$Year/day$Day.txt", string)
 
 main :: proc() {
     // https://adventofcode.com/$Year/day/$Day
-    fmt.println("Day $Day, ${Year}: ")
+    utils.print_title($Year, $Day, "")
 
     input := strings.trim_right(INPUT, "\n")
 

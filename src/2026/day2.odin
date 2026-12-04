@@ -10,7 +10,7 @@ INPUT :: #load("../../inputs/2026/day2.txt", string)
 
 main :: proc() {
     // https://adventofcode.com/2026/day/2
-    fmt.println("Day 2, 2026: Fulminating Farmland")
+    utils.print_title(2026, 2, "Fulminating Farmland")
 
     input := strings.trim_right(INPUT, "\n")
 

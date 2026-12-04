@@ -8,8 +8,8 @@ split_integers :: proc(data: string, sep: string) -> [dynamic]int {
     result: [dynamic]int
     it := string(data)
     for line in strings.split_lines_iterator(&it) {
-        copy := line
-        for num in strings.split_iterator(&copy, sep) {
+        line := line
+        for num in strings.split_iterator(&line, sep) {
             value, ok := strconv.parse_int(num, 10)
             if ok do append(&result, value)
         }
@@ -26,6 +26,10 @@ Part :: enum {
 Value :: union {
     int,
     string,
+}
+
+print_title :: proc(year, day: int, title: string) {
+    fmt.printfln("Day %v, %v: %v", day, year, title)
 }
 
 print_ans :: proc(part: Part, value: Value) {

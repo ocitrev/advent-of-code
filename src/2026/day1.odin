@@ -8,7 +8,7 @@ INPUT :: #load("../../inputs/2026/day1.txt", string)
 
 main :: proc() {
     // https://adventofcode.com/2026/day/1
-    fmt.println("Day 1, 2026: Dusty Shed")
+    utils.print_title(2026, 1, "Dusty Shed")
 
     input := utils.split_integers(INPUT, "\n")
     defer delete(input)

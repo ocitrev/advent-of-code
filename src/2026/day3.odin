@@ -7,7 +7,7 @@ INPUT :: #load("../../inputs/2026/day3.txt", string)
 
 main :: proc() {
     // https://adventofcode.com/2026/day/3
-    fmt.println("Day 3, 2026: Foggy Forest")
+    utils.print_title(2026, 3, "Foggy Forest")
 
     part1 := part1(INPUT)
     utils.print_ans(.Part1, part1)

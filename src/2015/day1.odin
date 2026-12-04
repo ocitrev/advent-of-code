@@ -8,7 +8,7 @@ INPUT :: #load("../../inputs/2015/day1.txt", string)
 
 main :: proc() {
     // https://adventofcode.com/2015/day/1
-    fmt.println("Day 1, 2015: Not Quite Lisp")
+    utils.print_title(2015, 1, "Not Quite Lisp")
 
     input := strings.trim_right(INPUT, "\n")
 
