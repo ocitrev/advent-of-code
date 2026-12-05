@@ -24,20 +24,19 @@
 				"TERM": "dumb"
 			},
 			"file_regex": "^(.+)\\((\\d+):(\\d+)\\)\\s+(.*)$",
-			"shell_cmd": "odin test \"$file\" -file -define:ODIN_TEST_LOG_LEVEL=warning",
+			"cmd": ["nu", "build-odin.nu", "build", "$file"],
 			"variants": [
 				{
 					"name": "Run",
-					"shell_cmd": "pwsh -nop -f build-odin.ps1 \"$file\"",
+					"cmd": ["nu", "build-odin.nu", "run", "$file"],
 				},
 				{
 					"name": "Test",
-					"shell_cmd": "odin test \"$file\" -file -define:ODIN_TEST_LOG_LEVEL=warning",
-					"quiet": true,
+					"cmd": ["nu", "build-odin.nu", "test", "$file"],
 				},
 				{
 					"name": "Check",
-					"shell_cmd": "odin check \"$file\" -file -vet -strict-style",
+					"cmd": ["nu", "build-odin.nu", "check", "$file"],
 				},
 			],
 		},

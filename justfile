@@ -36,8 +36,8 @@ rust release='':
 zig steps='' release='' cpp='' *options:
     zig build --prefix build/zig {{ steps }} {{ release }} {{ cpp }} {{ options }}
 
-odin steps='':
-    pwsh -nop -f build-odin.ps1
+odin *args:
+    nu build-odin.nu {{ args }}
 
 pull:
     git pull --recurse-submodules --autostash
