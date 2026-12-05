@@ -103,9 +103,8 @@ set_clipboard_platform :: proc(text: string) -> bool {
         if !set_clipboard_dword(id, 0) do return false
     }
 
-    wide := windows.utf8_to_wstring(text, context.temp_allocator)
-    wide16 := string16(wide)
-    wide_slice := transmute([]u16)wide16
+    wide := string16(windows.utf8_to_wstring(text, context.temp_allocator))
+    wide_slice := transmute([]u16)wide
 
     // Include the terminating UTF-16 zero.
     size := uint((len(wide_slice) + 1) * size_of(u16))

@@ -49,5 +49,49 @@ set_clipboard :: proc(text: string) -> bool {
     return set_clipboard_platform(text)
 }
 
+get_digit :: proc(c: union{u8,rune}) -> int {
+    switch v in c {
+    case u8:
+        digit := v - '0'
+        return int(digit)
+    case rune:
+        digit := v - '0'
+        return int(digit)
+    }
+
+    panic("Invalid")
+}
+
+octal_to_decimal :: proc(value: int) -> int {
+    result := 0
+    multiplier := 1
+
+    for n := value; n > 0; n /= 8 {
+        result += (n % 8) * multiplier
+        multiplier *= 10
+    }
+
+    return result
+}
+
+replace_digit :: proc(value, from, to: int) -> int {
+    result := 0
+    multiplier := 1
+
+    n := value
+    for {
+        digit := n % 10
+        if digit == from do digit = to
+
+        result += digit * multiplier
+        multiplier *= 10
+
+        n /= 10
+        if n == 0 do break
+    }
+
+    return result
+}
+
 main :: proc() {
 }
