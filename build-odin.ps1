@@ -4,7 +4,7 @@
 [cmdletbinding(DefaultParameterSetName='run')]
 param(
     [parameter(Position=0, ParameterSetName='run')]
-    [string]$Run,
+    $Run,
 
     [parameter(ParameterSetName='run')]
     [Alias('R')]
@@ -79,7 +79,10 @@ function BuildAndRun
 
 if ($PSCmdLet.ParameterSetName -eq 'run')
 {
-    if ($Run) {
+    $year = 2026
+    if ($Run -is [int]) {
+        BuildAndRun "src/$year/day$Run.odin"
+    } elseif ($Run) {
         BuildAndRun $Run
     } else {
         get-childitem src/day*.odin -rec | % {

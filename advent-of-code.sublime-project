@@ -31,6 +31,11 @@
 					"shell_cmd": "pwsh -nop -f build-odin.ps1 \"$file\"",
 				},
 				{
+					"name": "Test",
+					"shell_cmd": "odin test \"$file\" -file -define:ODIN_TEST_LOG_LEVEL=warning",
+					"quiet": true,
+				},
+				{
 					"name": "Check",
 					"shell_cmd": "odin check \"$file\" -file -vet -strict-style",
 				},
