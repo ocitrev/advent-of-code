@@ -62,18 +62,6 @@ get_digit :: proc(c: union{u8,rune}) -> int {
     panic("Invalid")
 }
 
-octal_to_decimal :: proc(value: int) -> int {
-    result := 0
-    multiplier := 1
-
-    for n := value; n > 0; n /= 8 {
-        result += (n % 8) * multiplier
-        multiplier *= 10
-    }
-
-    return result
-}
-
 replace_digit :: proc(value, from, to: int) -> int {
     result := 0
     multiplier := 1

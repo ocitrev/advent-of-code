@@ -21,29 +21,12 @@ main :: proc() {
     assert(40829482 == part2)
 }
 
+part1 :: proc(buttons: string) -> int {
+    return run(buttons, 3)
+}
 
-press_button :: proc(value: int, button: string) -> int {
-    c := rune(button[1])
-
-    new_value: int
-
-    switch {
-    case c >= '1' && c <= '9' && button[2] == ']':
-        new_value = value * 10 + utils.get_digit(c)
-    case c == '*':
-        new_value = value * utils.get_digit(button[2])
-    case c == '/':
-        new_value = value / utils.get_digit(button[2])
-    case c == 'o':
-        new_value = utils.octal_to_decimal(value)
-    case c == 'b':
-        new_value = value / 10
-    case:
-        new_value = utils.replace_digit(value, utils.get_digit(button[1]), utils.get_digit(button[4]))
-    }
-
-    if new_value > 9999 do return value
-    return new_value
+part2 :: proc(buttons: string) -> int {
+    return run(buttons, -1)
 }
 
 run :: proc(buttons: string, limit: int) -> int {
@@ -77,12 +60,40 @@ run :: proc(buttons: string, limit: int) -> int {
     return total
 }
 
-part1 :: proc(buttons: string) -> int {
-    return run(buttons, 3)
+press_button :: proc(value: int, button: string) -> int {
+    c := rune(button[1])
+
+    new_value: int
+
+    switch {
+    case c >= '1' && c <= '9' && button[2] == ']':
+        new_value = value * 10 + utils.get_digit(c)
+    case c == '*':
+        new_value = value * utils.get_digit(button[2])
+    case c == '/':
+        new_value = value / utils.get_digit(button[2])
+    case c == 'o':
+        new_value = decimal_to_octal(value)
+    case c == 'b':
+        new_value = value / 10
+    case:
+        new_value = utils.replace_digit(value, utils.get_digit(button[1]), utils.get_digit(button[4]))
+    }
+
+    if new_value > 9999 do return value
+    return new_value
 }
 
-part2 :: proc(buttons: string) -> int {
-    return run(buttons, -1)
+decimal_to_octal :: proc(value: int) -> int {
+    result := 0
+    multiplier := 1
+
+    for n := value; n > 0; n /= 8 {
+        result += (n % 8) * multiplier
+        multiplier *= 10
+    }
+
+    return result
 }
 
 import "core:testing"
@@ -92,4 +103,10 @@ example :: proc(t: ^testing.T) {
     buttons := "[9] [*9] [/2] [1->9] [oct] [bksp]"
     testing.expect_value(t, part1(buttons), 4268)
     testing.expect_value(t, part2(buttons), 35332647)
+}
+
+@(test)
+decimal_to_octal_tests :: proc(t: ^testing.T) {
+    testing.expect_value(t, decimal_to_octal(0), 0)
+    testing.expect_value(t, decimal_to_octal(8), 10)
 }

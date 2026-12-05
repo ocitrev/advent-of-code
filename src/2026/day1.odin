@@ -1,7 +1,6 @@
 package day1
 
 import utils "../odin-utils"
-import "core:fmt"
 import "core:slice"
 
 INPUT :: #load("../../inputs/2026/day1.txt", string)
