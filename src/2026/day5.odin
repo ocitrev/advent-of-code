@@ -109,4 +109,5 @@ example :: proc(t: ^testing.T) {
 decimal_to_octal_tests :: proc(t: ^testing.T) {
     testing.expect_value(t, decimal_to_octal(0), 0)
     testing.expect_value(t, decimal_to_octal(8), 10)
+    testing.expect_value(t, decimal_to_octal(123), 173)
 }

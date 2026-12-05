@@ -1,6 +1,5 @@
 def main [] {
     help main
-    main test 5
 }
 
 def "main run" [
@@ -8,6 +7,7 @@ def "main run" [
     year: int = 2026
     -r
 ] {
+    # TODO(eb): convertir en Odin
     mut file = $file_or_day
     mut y = $year | into string
     mut d = '0'
@@ -31,11 +31,12 @@ def "main run" [
     let exe = [build odin $'($y)-($d)($ext)'] | path join
     let sep = if $is_windows { ':' } else { '.' }
     let hash_file = $exe ++ $sep ++ 'last-build'
-    let hash_on_disk = open $hash_file
+    let hash_on_disk = try { open $hash_file } catch { '' }
     let need_build = $expected_hash != $hash_on_disk
 
     if $need_build {
-        ^odin build $file -file $opt
+        mkdir build/odin
+        ^odin build $file -file $opt $'-out:($exe)'
         $expected_hash | save $hash_file -f
     }
 
