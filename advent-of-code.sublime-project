@@ -24,19 +24,19 @@
 				"TERM": "dumb"
 			},
 			"file_regex": "^(.+)\\((\\d+):(\\d+)\\)\\s+(.*)$",
-			"cmd": ["nu", "build-odin.nu", "build", "$file"],
+			"cmd": ["cmd", "/c", "odin-runner.cmd", "build", "$file"],
 			"variants": [
 				{
 					"name": "Run",
-					"cmd": ["nu", "build-odin.nu", "run", "$file"],
+					"cmd": ["cmd", "/c", "odin-runner.cmd", "run", "$file"],
 				},
 				{
 					"name": "Test",
-					"cmd": ["nu", "build-odin.nu", "test", "$file"],
+					"cmd": ["cmd", "/c", "odin-runner.cmd", "test", "$file"],
 				},
 				{
 					"name": "Check",
-					"cmd": ["nu", "build-odin.nu", "check", "$file"],
+					"cmd": ["cmd", "/c", "odin-runner.cmd", "check", "$file"],
 				},
 			],
 		},
