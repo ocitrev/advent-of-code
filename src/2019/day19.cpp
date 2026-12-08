@@ -1,7 +1,7 @@
 #include "day19.hpp"
 
-#include "../cpp-utils.hpp"
-#include "../cpp-utils/intcode.hpp"
+#include "aoc.hpp"
+#include "intcode.hpp"
 
 static void Part1()
 {

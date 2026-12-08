@@ -1,6 +1,6 @@
 #include "day10.hpp"
 
-#include "../cpp-utils.hpp"
+#include "aoc.hpp"
 
 constexpr static int GetErrorScore(char c)
 {

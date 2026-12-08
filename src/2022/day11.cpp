@@ -1,6 +1,6 @@
 #include "day11.hpp"
 
-#include "../cpp-utils.hpp"
+#include "aoc.hpp"
 
 #include <ranges>
 

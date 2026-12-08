@@ -1,7 +1,7 @@
 #include "day2.hpp"
 
-#include "../cpp-utils/assert.hpp"
-#include "../cpp-utils/string.hpp"
+#include "assert.hpp"
+#include "string.hpp"
 
 #include <charconv>
 #include <print>

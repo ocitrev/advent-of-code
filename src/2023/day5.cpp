@@ -1,6 +1,6 @@
 #include "day5.hpp"
 
-#include "../cpp-utils.hpp"
+#include "aoc.hpp"
 
 #include <chrono>
 #include <execution>

@@ -1,6 +1,6 @@
 #include "day6.hpp"
 
-#include "../cpp-utils.hpp"
+#include "aoc.hpp"
 
 static std::vector<int8_t> ParseInput()
 {

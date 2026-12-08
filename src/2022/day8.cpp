@@ -1,6 +1,6 @@
 #include "day8.hpp"
 
-#include "../cpp-utils.hpp"
+#include "aoc.hpp"
 
 struct Tree
 {

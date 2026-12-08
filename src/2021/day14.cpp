@@ -1,6 +1,6 @@
 #include "day14.hpp"
 
-#include "../cpp-utils.hpp"
+#include "aoc.hpp"
 
 #include <bit>
 

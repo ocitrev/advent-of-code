@@ -1,9 +1,9 @@
 #include "day17.hpp"
 
-#include "../cpp-utils/assert.hpp"
-#include "../cpp-utils/point3d.hpp"
-#include "../cpp-utils/point4d.hpp"
-#include "../cpp-utils/string.hpp"
+#include "assert.hpp"
+#include "point3d.hpp"
+#include "point4d.hpp"
+#include "string.hpp"
 
 #include <print>
 #include <unordered_map>

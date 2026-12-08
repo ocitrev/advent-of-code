@@ -1,6 +1,6 @@
 #include "day2.hpp"
 
-#include "../cpp-utils.hpp"
+#include "aoc.hpp"
 
 enum struct Shape : int
 {

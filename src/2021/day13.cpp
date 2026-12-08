@@ -1,6 +1,6 @@
 #include "day13.hpp"
 
-#include "../cpp-utils.hpp"
+#include "aoc.hpp"
 
 struct Map
 {

@@ -1,7 +1,7 @@
 #include "day3.hpp"
 
-#include "../cpp-utils/assert.hpp"
-#include "../cpp-utils/point2d.hpp"
+#include "assert.hpp"
+#include "point2d.hpp"
 
 #include <map>
 #include <print>

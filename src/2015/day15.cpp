@@ -1,8 +1,8 @@
 #include "day15.hpp"
 
-#include "../cpp-utils/assert.hpp"
-#include "../cpp-utils/string.hpp"
-#include "../cpp-utils/utils.hpp"
+#include "assert.hpp"
+#include "string.hpp"
+#include "utils.hpp"
 
 #include <array>
 #include <fstream>

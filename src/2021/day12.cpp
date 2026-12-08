@@ -1,6 +1,6 @@
 #include "day12.hpp"
 
-#include "../cpp-utils.hpp"
+#include "aoc.hpp"
 
 using namespace std::string_view_literals;
 

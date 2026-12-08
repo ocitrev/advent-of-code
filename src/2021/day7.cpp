@@ -1,7 +1,7 @@
 #include "day7.hpp"
 
-#include "../cpp-utils.hpp"
-#include "../cpp-utils/numbers.hpp"
+#include "aoc.hpp"
+#include "numbers.hpp"
 
 static std::vector<int> ParseInput()
 {

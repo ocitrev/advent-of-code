@@ -1,6 +1,6 @@
 #include "day11.hpp"
 
-#include "../cpp-utils/assert.hpp"
+#include "assert.hpp"
 
 #include <print>
 

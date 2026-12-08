@@ -1,6 +1,6 @@
 #include "day9.hpp"
 
-#include "../cpp-utils.hpp"
+#include "aoc.hpp"
 
 struct Instruction
 {

@@ -1,6 +1,6 @@
 #include "day1.hpp"
 
-#include "../cpp-utils.hpp"
+#include "aoc.hpp"
 
 #include <vector>
 

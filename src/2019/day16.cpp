@@ -1,7 +1,7 @@
 #include "day16.hpp"
 
-#include "../cpp-utils/assert.hpp"
-#include "../cpp-utils/terminal.hpp"
+#include "assert.hpp"
+#include "terminal.hpp"
 
 #include <algorithm>
 #include <array>

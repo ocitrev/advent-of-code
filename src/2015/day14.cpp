@@ -1,7 +1,7 @@
 #include "day14.hpp"
 
-#include "../cpp-utils/assert.hpp"
-#include "../cpp-utils/string.hpp"
+#include "assert.hpp"
+#include "string.hpp"
 
 #include <algorithm>
 #include <print>

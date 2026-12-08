@@ -1,6 +1,6 @@
 #include "day3.hpp"
 
-#include "../cpp-utils.hpp"
+#include "aoc.hpp"
 
 #include <bit>
 #include <span>

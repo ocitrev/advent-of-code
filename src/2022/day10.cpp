@@ -1,6 +1,6 @@
 #include "day10.hpp"
 
-#include "../cpp-utils.hpp"
+#include "aoc.hpp"
 
 using namespace std::literals;
 

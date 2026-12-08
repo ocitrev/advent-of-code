@@ -1,7 +1,7 @@
 #include "day9.hpp"
 
-#include "../cpp-utils.hpp"
-#include "../cpp-utils/intcode.hpp"
+#include "aoc.hpp"
+#include "intcode.hpp"
 
 static std::vector<Int> Run(std::vector<Int> code, Int input = 0)
 {

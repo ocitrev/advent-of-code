@@ -1,6 +1,6 @@
 #include "day15.hpp"
 
-#include "../cpp-utils.hpp"
+#include "aoc.hpp"
 
 #include <initializer_list>
 #include <set>

@@ -1,8 +1,8 @@
 #include "day2.hpp"
 
-#include "../cpp-utils.hpp"
-#include "../cpp-utils/intcode.hpp"
-#include "../cpp-utils/terminal.hpp"
+#include "aoc.hpp"
+#include "intcode.hpp"
+#include "terminal.hpp"
 
 [[maybe_unused]] static Int RunAndGetValue(std::vector<Int> code, size_t offset)
 {

@@ -1,11 +1,11 @@
 #pragma once
 
-#include "cpp-utils/assert.hpp"
-#include "cpp-utils/input.hpp"
-#include "cpp-utils/point2d.hpp"
-#include "cpp-utils/string.hpp"
-#include "cpp-utils/terminal.hpp"
-#include "cpp-utils/utils.hpp"
+#include "assert.hpp"
+#include "input.hpp"
+#include "point2d.hpp"
+#include "string.hpp"
+#include "terminal.hpp"
+#include "utils.hpp"
 
 #include <algorithm>
 #include <array>

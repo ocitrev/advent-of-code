@@ -1,7 +1,7 @@
 #include "day12.hpp"
 
-#include "../cpp-utils.hpp"
-#include "../cpp-utils/dijkstra.hpp"
+#include "aoc.hpp"
+#include "dijkstra.hpp"
 
 struct Map
 {

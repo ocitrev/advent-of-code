@@ -1,6 +1,6 @@
 #include "day16.hpp"
 
-#include "../cpp-utils.hpp"
+#include "aoc.hpp"
 
 #include <regex>
 #include <set>

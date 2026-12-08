@@ -1,6 +1,6 @@
 #include "day7.hpp"
 
-#include "../cpp-utils.hpp"
+#include "aoc.hpp"
 
 #include <list>
 

@@ -1,6 +1,6 @@
 #include "day10.hpp"
 
-#include "../cpp-utils.hpp"
+#include "aoc.hpp"
 
 static int Part1(std::vector<int> adapters)
 {

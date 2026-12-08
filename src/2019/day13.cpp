@@ -1,7 +1,7 @@
 #include "day13.hpp"
 
-#include "../cpp-utils.hpp"
-#include "../cpp-utils/intcode.hpp"
+#include "aoc.hpp"
+#include "intcode.hpp"
 
 enum class Tile
 {

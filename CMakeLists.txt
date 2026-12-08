@@ -70,30 +70,32 @@ else()
 endif()
 
 add_library(md5 OBJECT
-  src/cpp-utils/md5.c
-  src/cpp-utils/md5.h
-  src/cpp-utils/md5.hpp
+  src/utils/cpp/md5.c
+  src/utils/cpp/md5.h
+  src/utils/cpp/md5.hpp
 )
 
 add_library(cpp-utils STATIC
-  src/cpp-utils.hpp
-  src/cpp-utils/combinations.hpp
-  src/cpp-utils/defaultdict.hpp
-  src/cpp-utils/dijkstra.hpp
-  src/cpp-utils/input.hpp
-  src/cpp-utils/intcode.cpp
-  src/cpp-utils/intcode.hpp
-  src/cpp-utils/numbers.hpp
-  src/cpp-utils/point2d.hpp
-  src/cpp-utils/point3d.hpp
-  src/cpp-utils/point4d.hpp
-  src/cpp-utils/range.hpp
-  src/cpp-utils/string.cpp
-  src/cpp-utils/string.hpp
-  src/cpp-utils/terminal.cpp
-  src/cpp-utils/terminal.hpp
+  src/utils/cpp/aoc.hpp
+  src/utils/cpp/combinations.hpp
+  src/utils/cpp/defaultdict.hpp
+  src/utils/cpp/dijkstra.hpp
+  src/utils/cpp/input.hpp
+  src/utils/cpp/intcode.cpp
+  src/utils/cpp/intcode.hpp
+  src/utils/cpp/numbers.hpp
+  src/utils/cpp/point2d.hpp
+  src/utils/cpp/point3d.hpp
+  src/utils/cpp/point4d.hpp
+  src/utils/cpp/range.hpp
+  src/utils/cpp/string.cpp
+  src/utils/cpp/string.hpp
+  src/utils/cpp/terminal.cpp
+  src/utils/cpp/terminal.hpp
   $<TARGET_OBJECTS:md5>
 )
+
+target_include_directories(cpp-utils INTERFACE src/utils/cpp)
 
 if(WIN32)
   target_compile_definitions(cpp-utils PUBLIC

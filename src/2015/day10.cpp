@@ -1,6 +1,6 @@
 #include "day10.hpp"
 
-#include "../cpp-utils/assert.hpp"
+#include "assert.hpp"
 
 #include <print>
 #include <sstream>

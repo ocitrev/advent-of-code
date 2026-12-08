@@ -2,8 +2,8 @@
 
 #include "game_character.hpp"
 
-#include "../cpp-utils/assert.hpp"
-#include "../cpp-utils/string.hpp"
+#include "assert.hpp"
+#include "string.hpp"
 
 #include <map>
 #include <optional>

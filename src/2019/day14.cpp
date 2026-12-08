@@ -1,8 +1,8 @@
 #include "day14.hpp"
 
-#include "../cpp-utils/assert.hpp"
-#include "../cpp-utils/string.hpp"
-#include "../cpp-utils/terminal.hpp"
+#include "assert.hpp"
+#include "string.hpp"
+#include "terminal.hpp"
 
 #include <map>
 #include <print>

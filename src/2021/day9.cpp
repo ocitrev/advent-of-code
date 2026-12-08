@@ -1,6 +1,6 @@
 #include "day9.hpp"
 
-#include "../cpp-utils.hpp"
+#include "aoc.hpp"
 
 #include <unordered_map>
 #include <unordered_set>
