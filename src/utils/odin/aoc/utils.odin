@@ -1,8 +1,12 @@
 package utils
 
 import "core:fmt"
-import "core:strings"
+import "core:os"
 import "core:strconv"
+import "core:strings"
+import "core:terminal"
+import "core:terminal/ansi"
+import "core:time"
 
 split_integers :: proc(data: string, sep: string) -> [dynamic]int {
     result: [dynamic]int
@@ -79,6 +83,41 @@ replace_digit :: proc(value, from, to: int) -> int {
     }
 
     return result
+}
+
+Monitor :: struct {
+    sw: time.Stopwatch,
+}
+
+monitor_start :: proc() -> Monitor {
+    sw: time.Stopwatch
+    time.stopwatch_start(&sw)
+    return {sw}
+}
+
+monitor_end :: proc(m: Monitor) {
+    elapsed := time.stopwatch_duration(m.sw)
+    color: string
+
+    switch time.duration_milliseconds(elapsed) {
+    case 0..<100:
+        color = ansi.FG_GREEN
+    case 100..=500:
+        color = ansi.FG_YELLOW
+    case:
+        color = ansi.FG_RED
+    }
+
+    sb := strings.builder_make()
+    strings.write_string(&sb, "  Elapsed: ")
+    elapsed_text := fmt.tprint(elapsed)
+
+    if terminal.is_terminal(os.stdout) {
+        elapsed_text = ansi.color(elapsed_text, color)
+    }
+
+    strings.write_string(&sb, elapsed_text)
+    fmt.println(strings.to_string(sb))
 }
 
 main :: proc() {

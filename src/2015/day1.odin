@@ -9,6 +9,9 @@ main :: proc() {
     // https://adventofcode.com/2015/day/1
     utils.print_title(2015, 1, "Not Quite Lisp")
 
+    m := utils.monitor_start()
+    defer utils.monitor_end(m)
+
     input := strings.trim_right(INPUT, "\n")
 
     part1 := get_depth(input)

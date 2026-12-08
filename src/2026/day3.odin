@@ -8,6 +8,9 @@ main :: proc() {
     // https://adventofcode.com/2026/day/3
     utils.print_title(2026, 3, "Foggy Forest")
 
+    m := utils.monitor_start()
+    defer utils.monitor_end(m)
+
     part1 := part1(INPUT)
     utils.print_ans(.Part1, part1)
     assert(306 == part1)

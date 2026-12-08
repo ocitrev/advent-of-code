@@ -299,7 +299,7 @@ function create-odin
     $fileContents = @"
 package day$Day
 
-import utils "../odin-utils"
+import utils "../utils/odin/aoc"
 import "core:fmt"
 import "core:strings"
 
@@ -308,6 +308,9 @@ INPUT :: #load("../../inputs/$Year/day$Day.txt", string)
 main :: proc() {
     // https://adventofcode.com/$Year/day/$Day
     utils.print_title($Year, $Day, "")
+
+    m := utils.monitor_start()
+    defer utils.monitor_end(m)
 
     input := strings.trim_right(INPUT, "\n")
 

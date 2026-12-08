@@ -17,7 +17,16 @@
 			"shell_cmd": "pwsh -noni -nop -f zig-debug.ps1 -build \"$file\""
 		},
 		{
-			"name": "Odin",
+			"name": "AOC - C++",
+			"selector": "source.c++",
+			"working_dir": "$project_path",
+			"env": {
+				"TERM": "dumb"
+			},
+			"shell_cmd": "cmake --build build/cpp"
+		},
+		{
+			"name": "AOC - Odin",
 			"selector": "source.odin",
 			"working_dir": "$project_path",
 			"env": {

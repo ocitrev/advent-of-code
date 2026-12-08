@@ -9,6 +9,9 @@ main :: proc() {
     // https://adventofcode.com/2026/day/1
     utils.print_title(2026, 1, "Dusty Shed")
 
+    m := utils.monitor_start()
+    defer utils.monitor_end(m)
+
     input := utils.split_integers(INPUT, "\n")
     defer delete(input)
 

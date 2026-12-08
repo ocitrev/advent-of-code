@@ -8,6 +8,9 @@ main :: proc() {
     // https://adventofcode.com/2019/day/2
     utils.print_title(2019, 2, "1202 Program Alarm")
 
+    m := utils.monitor_start()
+    defer utils.monitor_end(m)
+
     input := utils.split_integers(INPUT, ",")
     defer delete(input)
 
