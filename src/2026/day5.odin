@@ -1,6 +1,6 @@
 package day5
 
-import utils "../odin-utils"
+import utils "../utils/odin/aoc"
 import "core:strings"
 import "core:container/queue"
 

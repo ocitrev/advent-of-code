@@ -1,7 +1,6 @@
 package day2
 
-import utils "../odin-utils"
-import "core:fmt"
+import utils "../utils/odin/aoc"
 import "core:slice"
 import "core:unicode/utf8"
 import "core:strings"

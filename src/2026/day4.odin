@@ -1,6 +1,6 @@
 package day4
 
-import utils "../odin-utils"
+import utils "../utils/odin/aoc"
 import "core:strings"
 
 INPUT :: #load("../../inputs/2026/day4.txt", string)

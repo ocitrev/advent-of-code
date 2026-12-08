@@ -1,6 +1,6 @@
 package day1
 
-import utils "../odin-utils"
+import utils "../utils/odin/aoc"
 import "core:slice"
 
 INPUT :: #load("../../inputs/2026/day1.txt", string)

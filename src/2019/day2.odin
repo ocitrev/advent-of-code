@@ -1,7 +1,6 @@
 package day2
 
-import utils "../odin-utils"
-import "core:fmt"
+import utils "../utils/odin/aoc"
 
 INPUT :: #load("../../inputs/2019/day2.txt", string)
 
