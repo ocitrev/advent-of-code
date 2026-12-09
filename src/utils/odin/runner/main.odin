@@ -1,6 +1,6 @@
 package runner
 
-import "core:crypto/hash"
+import "core:crypto/sha2"
 import "core:encoding/hex"
 import "core:fmt"
 import "core:os"
@@ -40,11 +40,24 @@ main :: proc() {
 global_build_option := BuildMode.Debug
 
 get_build_checksum :: proc(file_path: string) -> string {
-    file_hash, hash_err := hash.hash_file_by_name(.SHA256, file_path)
-    if hash_err != nil do return {}
+    ctx: sha2.Context_256
+    sha2.init_256(&ctx)
+
+    aoc_file, _ := os.join_path({"src", "utils", "odin", "aoc", "utils.odin"}, context.temp_allocator)
+    if data, read_err := os.read_entire_file_from_path(aoc_file, context.temp_allocator); read_err == nil {
+        sha2.update(&ctx, data)
+    }
+
+    if data, read_err := os.read_entire_file_from_path(file_path, context.temp_allocator); read_err == nil {
+        sha2.update(&ctx, data)
+    }
+
+    file_hash := [32]u8{}
+    sha2.final(&ctx, file_hash[:])
+
     return fmt.tprintf("%v-%s",
         get_build_option(global_build_option),
-        hex.encode(file_hash, context.temp_allocator),
+        hex.encode(file_hash[:], context.temp_allocator),
     )
 }
 
