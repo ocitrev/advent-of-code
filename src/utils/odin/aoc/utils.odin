@@ -1,5 +1,6 @@
 package utils
 
+import "base:intrinsics"
 import "core:fmt"
 import "core:os"
 import "core:strconv"
@@ -22,42 +23,41 @@ split_integers :: proc(data: string, sep: string) -> [dynamic]int {
     return result
 }
 
+print_title :: proc(year, day: int, title: string) {
+    fmt.printfln("Day %v, %v: %v", day, year, title)
+}
+
 Part :: enum {
     Part1 = 1,
     Part2 = 2,
 }
 
-Value :: union {
-    int,
-    string,
-    struct{int, int},
+print_ans_int :: proc(part: Part, value: int) {
+    fmt.printfln("  Part %v: %v", int(part), value)
+    if value == 0 do return
+    set_clipboard(fmt.tprintf("%v", value))
 }
 
-print_title :: proc(year, day: int, title: string) {
-    fmt.printfln("Day %v, %v: %v", day, year, title)
+print_ans_string :: proc(part: Part, value: string) {
+    fmt.printfln("  Part %v: %v", int(part), value)
+    if len(value) == 0 do return
+    set_clipboard(fmt.tprintf("%v", value))
 }
 
-print_ans :: proc(part: Part, value: Value) {
-    sb := strings.builder_make()
-    fmt.sbprintf(&sb, "  Part %v: ", int(part))
+print_ans_coord :: proc(part: Part, coord: $T)
+    where intrinsics.type_is_struct(T),
+          intrinsics.type_struct_field_count(T) == 2
+{
+    x, y := expand_values(coord)
+    fmt.printfln("  Part %v: %v,%v", int(part), x, y)
+    if x == 0 && y == 0 do return
+    set_clipboard(fmt.tprintf("%v,%v", x, y))
+}
 
-    switch v in value {
-    case int:
-        strings.write_int(&sb, v)
-        if v == 0 do return
-        set_clipboard(fmt.tprintf("%v", v))
-    case string:
-        strings.write_string(&sb, v)
-        if len(v) == 0 do return
-        set_clipboard(v)
-    case struct{int,int}:
-        a, b := expand_values(v)
-        fmt.sbprintf(&sb, "%v,%v", a, b)
-        if a == 0 && b == 0 do return
-        set_clipboard(fmt.tprintf("%v,%v", a, b))
-    }
-
-    fmt.println(strings.to_string(sb))
+print_ans :: proc{
+    print_ans_int,
+    print_ans_string,
+    print_ans_coord,
 }
 
 set_clipboard :: proc(text: string) -> bool {

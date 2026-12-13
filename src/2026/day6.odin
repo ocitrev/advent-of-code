@@ -22,7 +22,7 @@ main :: proc() {
 
     part2 := part2(input, 2026, {47, 30}, {29, 59}, {56, 35})
     utils.print_ans(.Part2, part2)
-    // assert( == part2)
+    assert({27,49} == part2)
 }
 
 IntSet :: map[int]struct{}
@@ -64,13 +64,10 @@ get_distances :: proc(lights: Lights, from: int) -> Distances {
     return distances
 }
 
-part1 :: proc(input: string) -> int {
-    context.allocator = context.temp_allocator
-
+parse_lights :: proc(input: string) -> Lights {
     lights := make(Lights)
 
     for line in strings.split_lines(input) {
-
         parts := strings.split(line, "-")
         from, _ := strconv.parse_int(parts[0])
 
@@ -80,6 +77,10 @@ part1 :: proc(input: string) -> int {
         }
     }
 
+    return lights
+}
+
+find_corners :: proc(lights: Lights) -> [4]int {
     corners := [4]int{}
     last := 0
 
@@ -89,6 +90,14 @@ part1 :: proc(input: string) -> int {
             last += 1
         }
     }
+
+    return corners
+}
+
+part1 :: proc(input: string) -> int {
+    context.allocator = context.temp_allocator
+    lights := parse_lights(input)
+    corners := find_corners(lights)
 
     distances := [?]Distances{
         get_distances(lights, corners[0]),
@@ -134,31 +143,19 @@ rotate_grid :: proc(grid: ^map[int]Coord, size: int) {
     }
 }
 
-part2 :: proc(input: string, target: int, id_1, id_2, id_3: Coord) -> struct{int,int} {
+get_coord :: proc(dist_a, dist_b, size: int) -> Coord {
+    x := (dist_a - dist_b + size) / 2
+    return Coord{
+        x = x,
+        y = dist_a - x,
+    }
+}
+
+part2 :: proc(input: string, target: int, id_1, id_2, id_3: Coord) -> Coord {
     context.allocator = context.temp_allocator
 
-    lights := make(Lights)
-
-    for line in strings.split_lines(input) {
-
-        parts := strings.split(line, "-")
-        from, _ := strconv.parse_int(parts[0])
-
-        for to in strings.split(parts[1], ",") {
-            to, _ := strconv.parse_int(to)
-            add_light(&lights, from, to)
-        }
-    }
-
-    corners := [4]int{}
-    last := 0
-
-    for k,v in lights {
-        if len(v) == 2 {
-            corners[last] = k
-            last += 1
-        }
-    }
+    lights := parse_lights(input)
+    corners := find_corners(lights)
 
     knowns :=  make(map[int]Coord)
     knowns[1] = id_1
@@ -183,15 +180,10 @@ part2 :: proc(input: string, target: int, id_1, id_2, id_3: Coord) -> struct{int
     grid := make(map[int]Coord)
 
     for n in knowns {
-        node_x := (distances_from_a[n] - distances_from_b[n] + size) / 2
-        node_y := distances_from_a[n] - node_x
-        grid[n] = Coord{node_x, node_y}
+        grid[n] = get_coord(distances_from_a[n], distances_from_b[n], size)
     }
 
-    target_x := (distances_from_a[target] - distances_from_b[target] + size) / 2
-    target_y := distances_from_a[target] - target_x
-    grid[target] = Coord{target_x, target_y}
-
+    grid[target] = get_coord(distances_from_a[target], distances_from_b[target], size)
 
     for _ in 0..<2 {
         for _ in 0..<4 {
