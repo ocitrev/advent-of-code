@@ -1,8 +1,6 @@
 package day6
 
 import utils "../utils/odin/aoc"
-import "core:fmt"
-import "core:slice"
 import "core:strconv"
 import "core:strings"
 import "core:container/queue"
@@ -118,8 +116,113 @@ Coord :: struct {
     y: int,
 }
 
-part2 :: proc(input: string, target: int, id1, id2, id3: Coord) -> struct{int,int} {
-    return {0,0}
+flip_grid :: proc(grid: ^map[int]Coord, size: int) {
+    for id,pos in grid {
+        grid[id] = Coord{
+            x = size - pos.x,
+            y = pos.y,
+        }
+    }
+}
+
+rotate_grid :: proc(grid: ^map[int]Coord, size: int) {
+    for id,pos in grid {
+        grid[id] = Coord{
+            x = pos.y,
+            y = size - pos.x,
+        }
+    }
+}
+
+part2 :: proc(input: string, target: int, id_1, id_2, id_3: Coord) -> struct{int,int} {
+    context.allocator = context.temp_allocator
+
+    lights := make(Lights)
+
+    for line in strings.split_lines(input) {
+
+        parts := strings.split(line, "-")
+        from, _ := strconv.parse_int(parts[0])
+
+        for to in strings.split(parts[1], ",") {
+            to, _ := strconv.parse_int(to)
+            add_light(&lights, from, to)
+        }
+    }
+
+    corners := [4]int{}
+    last := 0
+
+    for k,v in lights {
+        if len(v) == 2 {
+            corners[last] = k
+            last += 1
+        }
+    }
+
+    knowns :=  make(map[int]Coord)
+    knowns[1] = id_1
+    knowns[2] = id_2
+    knowns[3] = id_3
+
+    corner_a := corners[0]
+    corner_b, size: int
+    distances_from_a := get_distances(lights, corner_a)
+    d1 := distances_from_a[corners[1]]
+    d2 := distances_from_a[corners[2]]
+
+    if d1 < d2 {
+        corner_b = corners[1]
+        size = d1
+    } else {
+        corner_b = corners[2]
+        size = d2
+    }
+
+    distances_from_b := get_distances(lights, corner_b)
+    grid := make(map[int]Coord)
+
+    for n in knowns {
+        node_x := (distances_from_a[n] - distances_from_b[n] + size) / 2
+        node_y := distances_from_a[n] - node_x
+        grid[n] = Coord{node_x, node_y}
+    }
+
+    target_x := (distances_from_a[target] - distances_from_b[target] + size) / 2
+    target_y := distances_from_a[target] - target_x
+    grid[target] = Coord{target_x, target_y}
+
+
+    for _ in 0..<2 {
+        for _ in 0..<4 {
+            offset: Coord
+            need_offset := true
+            found := true
+
+            for id,pos in knowns {
+                if need_offset {
+                    offset.x = pos.x - grid[id].x
+                    offset.y = pos.y - grid[id].y
+                    need_offset = false
+                }
+
+                if pos.x - grid[id].x != offset.x do found = false
+                if pos.y - grid[id].y != offset.y do found = false
+            }
+
+            if found {
+                assert(!need_offset)
+                t := grid[target]
+                return {t.x + offset.x, t.y + offset.y}
+            }
+
+            rotate_grid(&grid, size)
+        }
+
+        flip_grid(&grid, size)
+    }
+
+    panic("Not found")
 }
 
 import "core:testing"
