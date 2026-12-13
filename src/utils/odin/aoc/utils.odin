@@ -30,6 +30,7 @@ Part :: enum {
 Value :: union {
     int,
     string,
+    struct{int, int},
 }
 
 print_title :: proc(year, day: int, title: string) {
@@ -37,16 +38,26 @@ print_title :: proc(year, day: int, title: string) {
 }
 
 print_ans :: proc(part: Part, value: Value) {
-    fmt.printfln("  Part %v: %v", int(part), value)
+    sb := strings.builder_make()
+    fmt.sbprintf(&sb, "  Part %v: ", int(part))
 
     switch v in value {
     case int:
+        strings.write_int(&sb, v)
         if v == 0 do return
         set_clipboard(fmt.tprintf("%v", v))
     case string:
+        strings.write_string(&sb, v)
         if len(v) == 0 do return
         set_clipboard(v)
+    case struct{int,int}:
+        a, b := expand_values(v)
+        fmt.sbprintf(&sb, "%v,%v", a, b)
+        if a == 0 && b == 0 do return
+        set_clipboard(fmt.tprintf("%v,%v", a, b))
     }
+
+    fmt.println(strings.to_string(sb))
 }
 
 set_clipboard :: proc(text: string) -> bool {
