@@ -5,6 +5,6 @@ runner_exe="$build_dir/runner"
 
 mkdir -p "$build_dir" &>/dev/null
 
-[[ -f "$runner_exe" ]] || odin build src/utils/odin/runner "-out:$runner_exe"
+[[ -f "$runner_exe" ]] || odin build src/utils/odin/runner -o:speed "-out:$runner_exe"
 
 $runner_exe "$@"
