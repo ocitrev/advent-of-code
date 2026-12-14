@@ -69,10 +69,10 @@ parse_lights :: proc(input: string) -> Lights {
 
     for line in strings.split_lines(input) {
         parts := strings.split(line, "-")
-        from, _ := strconv.parse_int(parts[0])
+        from := strconv.parse_int(parts[0]) or_else 0
 
         for to in strings.split(parts[1], ",") {
-            to, _ := strconv.parse_int(to)
+            to := strconv.parse_int(to) or_else 0
             add_light(&lights, from, to)
         }
     }

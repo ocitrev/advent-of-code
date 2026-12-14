@@ -11,8 +11,8 @@ import "core:time"
 
 split_integers :: proc(data: string, sep: string) -> [dynamic]int {
     result: [dynamic]int
-    it := string(data)
-    for line in strings.split_lines_iterator(&it) {
+    data := data
+    for line in strings.split_lines_iterator(&data) {
         line := line
         for num in strings.split_iterator(&line, sep) {
             value, ok := strconv.parse_int(num, 10)
