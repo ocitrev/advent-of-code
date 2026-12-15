@@ -22,12 +22,9 @@ main :: proc() {
 }
 
 part1 :: proc(input: string) -> int {
-
-    lines := strings.split(input, "\n")
-    defer delete(lines)
-
+    input := input
     total := 0
-    for line in lines {
+    for line in strings.split_iterator(&input, "\n") {
         if len(line) == 0 do continue
         total += count_minimum(line)
     }

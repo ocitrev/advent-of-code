@@ -1,7 +1,6 @@
 package day3
 
 import utils "../utils/odin/aoc"
-import "core:fmt"
 import "core:strings"
 
 INPUT :: #load("../../inputs/2015/day3.txt", string)
@@ -40,7 +39,7 @@ part1 :: proc(path: string) -> int {
 Player :: enum {
     Player1,
     Player2,
-    Count
+    Count,
 }
 
 next_player :: proc(player: Player) -> Player {

@@ -67,11 +67,12 @@ get_distances :: proc(lights: Lights, from: int) -> Distances {
 parse_lights :: proc(input: string) -> Lights {
     lights := make(Lights)
 
-    for line in strings.split_lines(input) {
+    input := input
+    for line in strings.split_lines_iterator(&input) {
         parts := strings.split(line, "-")
         from := strconv.parse_int(parts[0]) or_else 0
 
-        for to in strings.split(parts[1], ",") {
+        for to in strings.split_iterator(&parts[1], ",") {
             to := strconv.parse_int(to) or_else 0
             add_light(&lights, from, to)
         }

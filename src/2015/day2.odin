@@ -1,7 +1,6 @@
 package day2
 
 import utils "../utils/odin/aoc"
-import "core:fmt"
 import "core:strings"
 import "core:strconv"
 
@@ -40,17 +39,17 @@ parse_box :: proc(input: string) -> Box {
 }
 
 box_area :: proc(box: Box) -> int {
-    area_fb := box.width * box.height;
-    area_tb := box.width * box.depth;
-    area_lr := box.height * box.depth;
-    return 2 * area_fb + 2 * area_tb + 2 * area_lr + min(area_fb, area_tb, area_lr);
+    area_fb := box.width * box.height
+    area_tb := box.width * box.depth
+    area_lr := box.height * box.depth
+    return 2 * area_fb + 2 * area_tb + 2 * area_lr + min(area_fb, area_tb, area_lr)
 }
 
 box_length :: proc(box: Box) -> int {
-    perim_fb := (box.width + box.height) * 2;
-    perim_tb := (box.width + box.depth) * 2;
-    perim_lr := (box.height + box.depth) * 2;
-    return min(perim_fb, perim_tb, perim_lr) + box.width * box.height * box.depth;
+    perim_fb := (box.width + box.height) * 2
+    perim_tb := (box.width + box.depth) * 2
+    perim_lr := (box.height + box.depth) * 2
+    return min(perim_fb, perim_tb, perim_lr) + box.width * box.height * box.depth
 }
 
 part1 :: proc(input: string) -> int {

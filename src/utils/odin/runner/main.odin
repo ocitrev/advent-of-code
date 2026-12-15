@@ -78,8 +78,8 @@ parse_puzzle_file_path :: proc(file_path: string) -> (result: Puzzle, ok: bool) 
     pattern := match.pattern_case_insensitive("[/\\](%d+)[/\\]day(%d+)%.odin")
     matcher := match.matcher_init(file_path, pattern)
     _ = match.matcher_match(&matcher) or_return
-    result.year, _ = strconv.parse_int(match.matcher_capture(&matcher, 0))
-    result.day, _ = strconv.parse_int(match.matcher_capture(&matcher, 1))
+    result.year = strconv.parse_int(match.matcher_capture(&matcher, 0)) or_else 0
+    result.day = strconv.parse_int(match.matcher_capture(&matcher, 1)) or_else 0
     return result, true
 }
 
