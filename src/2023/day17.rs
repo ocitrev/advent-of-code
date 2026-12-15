@@ -1,4 +1,4 @@
-#[path = "../utils.rs"]
+#[path = "../utils/rust/utils.rs"]
 mod utils;
 use std::char::from_digit;
 

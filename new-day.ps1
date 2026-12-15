@@ -132,7 +132,7 @@ test "parts 1,2" {
 function create-rust
 {
     $rustTemplate = @"
-#[path = "../utils.rs"]
+#[path = "../utils/rust/utils.rs"]
 mod utils;
 
 fn main() {

@@ -1,4 +1,4 @@
-#[path = "../utils.rs"]
+#[path = "../utils/rust/utils.rs"]
 mod utils;
 type Int = i32;
 
