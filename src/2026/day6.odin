@@ -3,7 +3,6 @@ package day6
 import utils "../utils/odin/aoc"
 import "core:strconv"
 import "core:strings"
-import "core:container/queue"
 
 INPUT :: #load("../../inputs/2026/day6.txt", string)
 
@@ -14,19 +13,125 @@ main :: proc() {
     m := utils.monitor_start()
     defer utils.monitor_end(m)
 
-    input := strings.trim_right(INPUT, "\n")
+    grid := grid_parse(INPUT)
+    defer grid_delete(grid)
 
-    part1 := part1(input)
+    part1 := part1(grid)
     utils.print_ans(.Part1, part1)
     assert(397 == part1)
 
-    part2 := part2(input, 2026, {47, 30}, {29, 59}, {56, 35})
+    part2 := part2(grid, 2026, {47, 30}, {29, 59}, {56, 35})
     utils.print_ans(.Part2, part2)
     assert({27,49} == part2)
 }
 
+Coord :: utils.Coord
+Direction :: utils.Direction
 IntSet :: map[int]struct{}
 Lights :: map[int]IntSet
+Distances :: map[int]int
+
+Grid :: struct {
+    size: int,
+    by_id: map[int]Coord,
+    by_pos: map[Coord]int,
+}
+
+grid_delete :: proc(grid: Grid) {
+    delete(grid.by_id)
+    delete(grid.by_pos)
+}
+
+grid_parse :: proc(input: string) -> Grid {
+    alloc := context.allocator
+    context.allocator = context.temp_allocator
+
+    lights := make(Lights)
+    input := input
+    for line in strings.split_lines_iterator(&input) {
+        parts := strings.split(line, "-")
+        from := strconv.parse_int(parts[0]) or_else 0
+
+        for to in strings.split_iterator(&parts[1], ",") {
+            to := strconv.parse_int(to) or_else 0
+            add_light(&lights, from, to)
+        }
+    }
+
+    corners := [4]int{}
+    last := 0
+
+    for k,v in lights {
+        if len(v) == 2 {
+            corners[last] = k
+            last += 1
+        }
+    }
+
+    grid := Grid{size = utils.isqrt(len(lights)) - 1}
+    next := corners[0]
+    p := Coord{0, 0}
+
+    remain := make(map[int]struct{}, context.temp_allocator)
+    grid.by_pos = make(map[Coord]int, alloc)
+    grid.by_id = make(map[int]Coord, alloc)
+
+    for l in lights {
+        remain[l] = {}
+    }
+
+    dir := Direction.East
+    limit := 0
+
+    for len(remain) != 0 {
+        assert(next != -1)
+
+        grid.by_id[next] = p
+        grid.by_pos[p] = next
+        delete_key(&remain, next)
+
+        switch dir {
+        case .East:
+            if p.x == grid.size - limit {
+                dir = utils.rotate_90_right(dir)
+            }
+        case .South:
+            if p.y == grid.size - limit {
+                dir = utils.rotate_90_right(dir)
+            }
+        case .West:
+            if p.x == limit {
+                dir = utils.rotate_90_right(dir)
+            }
+        case .North:
+            if p.y == limit + 1 {
+                limit += 1
+                dir = utils.rotate_90_right(dir)
+            }
+        }
+
+        p = utils.vec_add(p, dir)
+
+        for n in lights[utils.exchange(&next, -1)] {
+            if n not_in remain do continue
+            if limit == 0 {
+                if need_corner(dir, p, grid.size) {
+                    if len(lights[n]) != 2 do continue
+                } else if len(lights[n]) > 3 {
+                    continue
+                }
+            } else {
+                adj := utils.vec_add(p, utils.rotate_90_left(dir))
+                if n not_in lights[grid.by_pos[adj]] do continue
+            }
+
+            next = n
+            break
+        }
+    }
+
+    return grid
+}
 
 add_light :: proc(lights: ^Lights, from, to: int) {
     set, found := lights[from]
@@ -40,90 +145,19 @@ add_light :: proc(lights: ^Lights, from, to: int) {
     lights[to] = set
 }
 
-Distances :: map[int]int
-
-get_distances :: proc(lights: Lights, from: int) -> Distances {
-    distances := make(Distances)
-
-    q: queue.Queue(int)
-    queue.init(&q)
-
-    distances[from] = 0
-    queue.push_back(&q, from)
-
-    for queue.len(q) != 0 {
-        next := queue.pop_front(&q)
-
-        for e in lights[next] {
-            if e in distances do continue
-            distances[e] = distances[next] + 1
-            queue.push_back(&q, e)
-        }
+need_corner :: proc(dir: Direction, p: Coord, size: int) -> bool {
+    switch dir {
+    case .East:
+        return p.x == size
+    case .South:
+        return p.y == size
+    case .West:
+        return p.x == 0
+    case .North:
+        break
     }
 
-    return distances
-}
-
-parse_lights :: proc(input: string) -> Lights {
-    lights := make(Lights)
-
-    input := input
-    for line in strings.split_lines_iterator(&input) {
-        parts := strings.split(line, "-")
-        from := strconv.parse_int(parts[0]) or_else 0
-
-        for to in strings.split_iterator(&parts[1], ",") {
-            to := strconv.parse_int(to) or_else 0
-            add_light(&lights, from, to)
-        }
-    }
-
-    return lights
-}
-
-find_corners :: proc(lights: Lights) -> [4]int {
-    corners := [4]int{}
-    last := 0
-
-    for k,v in lights {
-        if len(v) == 2 {
-            corners[last] = k
-            last += 1
-        }
-    }
-
-    return corners
-}
-
-part1 :: proc(input: string) -> int {
-    context.allocator = context.temp_allocator
-    lights := parse_lights(input)
-    corners := find_corners(lights)
-
-    distances := [?]Distances{
-        get_distances(lights, corners[0]),
-        get_distances(lights, corners[1]),
-        get_distances(lights, corners[2]),
-        get_distances(lights, corners[3]),
-    }
-
-    for k,_ in lights {
-        d0 := distances[0][k]
-        d1 := distances[1][k]
-        d2 := distances[2][k]
-        d3 := distances[3][k]
-
-        if d0 == d1 && d1 == d2 && d2 == d3 {
-            return k
-        }
-    }
-
-    return 0
-}
-
-Coord :: struct {
-    x: int,
-    y: int,
+    return false
 }
 
 flip_grid :: proc(grid: ^map[int]Coord, size: int) {
@@ -144,85 +178,37 @@ rotate_grid :: proc(grid: ^map[int]Coord, size: int) {
     }
 }
 
-get_coord :: proc(dist_a, dist_b, size: int) -> Coord {
-    x := (dist_a - dist_b + size) / 2
-    return Coord{
-        x = x,
-        y = dist_a - x,
-    }
+part1 :: proc(grid: Grid) -> int {
+    center := Coord{grid.size / 2, grid.size / 2}
+    return grid.by_pos[center]
 }
 
-part2 :: proc(input: string, target: int, id_1, id_2, id_3: Coord) -> Coord {
-    context.allocator = context.temp_allocator
-
-    lights := parse_lights(input)
-    corners := find_corners(lights)
-
-    knowns :=  make(map[int]Coord)
-    knowns[1] = id_1
-    knowns[2] = id_2
-    knowns[3] = id_3
-
-    corner_a := corners[0]
-    corner_b, size: int
-    distances_from_a := get_distances(lights, corner_a)
-    d1 := distances_from_a[corners[1]]
-    d2 := distances_from_a[corners[2]]
-
-    if d1 < d2 {
-        corner_b = corners[1]
-        size = d1
-    } else {
-        corner_b = corners[2]
-        size = d2
-    }
-
-    distances_from_b := get_distances(lights, corner_b)
-    grid := make(map[int]Coord)
-
-    for n in knowns {
-        grid[n] = get_coord(distances_from_a[n], distances_from_b[n], size)
-    }
-
-    grid[target] = get_coord(distances_from_a[target], distances_from_b[target], size)
+part2 :: proc(grid: Grid, target: int, id_1, id_2, id_3: Coord) -> Coord {
+    grid := grid
 
     for _ in 0..<2 {
         for _ in 0..<4 {
-            offset: Coord
-            need_offset := true
-            found := true
+            delta_1 := utils.vec_sub(id_1, grid.by_id[1])
+            delta_2 := utils.vec_sub(id_2, grid.by_id[2])
+            delta_3 := utils.vec_sub(id_3, grid.by_id[3])
 
-            for id,pos in knowns {
-                if need_offset {
-                    offset.x = pos.x - grid[id].x
-                    offset.y = pos.y - grid[id].y
-                    need_offset = false
-                }
-
-                if pos.x - grid[id].x != offset.x do found = false
-                if pos.y - grid[id].y != offset.y do found = false
+            if delta_1 == delta_2 && delta_2 == delta_3 {
+                return utils.vec_add(grid.by_id[target], delta_1)
             }
 
-            if found {
-                assert(!need_offset)
-                t := grid[target]
-                return {t.x + offset.x, t.y + offset.y}
-            }
-
-            rotate_grid(&grid, size)
+            rotate_grid(&grid.by_id, grid.size)
         }
 
-        flip_grid(&grid, size)
+        flip_grid(&grid.by_id, grid.size)
     }
 
-    panic("Not found")
+    return {}
 }
 
 import "core:testing"
 
 @(test)
 example :: proc(t: ^testing.T) {
-
     example := """
         7-8
         6-9,8
@@ -233,6 +219,9 @@ example :: proc(t: ^testing.T) {
         8-3
         """
 
-    testing.expect_value(t, part1(example), 6)
-    testing.expect_value(t, part2(example, 7, {11, 20}, {10, 22}, {12, 20}), {12, 22})
+    grid := grid_parse(example)
+    defer grid_delete(grid)
+
+    testing.expect_value(t, part1(grid), 6)
+    testing.expect_value(t, part2(grid, 7, {11, 20}, {10, 22}, {12, 20}), {12, 22})
 }

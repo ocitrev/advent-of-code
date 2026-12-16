@@ -23,6 +23,12 @@ split_integers :: proc(data: string, sep: string) -> [dynamic]int {
     return result
 }
 
+exchange :: proc(value: ^$T, new_value: T) -> T {
+    old := value^
+    value^ = new_value
+    return old
+}
+
 print_title :: proc(year, day: int, title: string) {
     fmt.printfln("Day %v, %v: %v", day, year, title)
 }
@@ -62,38 +68,6 @@ print_ans :: proc{
 
 set_clipboard :: proc(text: string) -> bool {
     return set_clipboard_platform(text)
-}
-
-get_digit :: proc(c: union{u8,rune}) -> int {
-    switch v in c {
-    case u8:
-        digit := v - '0'
-        return int(digit)
-    case rune:
-        digit := v - '0'
-        return int(digit)
-    }
-
-    panic("Invalid")
-}
-
-replace_digit :: proc(value, from, to: int) -> int {
-    result := 0
-    multiplier := 1
-
-    n := value
-    for {
-        digit := n % 10
-        if digit == from do digit = to
-
-        result += digit * multiplier
-        multiplier *= 10
-
-        n /= 10
-        if n == 0 do break
-    }
-
-    return result
 }
 
 Monitor :: struct {
