@@ -40,7 +40,7 @@ odin *args:
     ./odin-runner.sh {{ args }}
 
 pull:
-    git pull --recurse-submodules --autostash
+    git pull --recurse-submodules --rebase --autostash
 
 show-leaderboard:
     python3 inputs/leaderboard.py
