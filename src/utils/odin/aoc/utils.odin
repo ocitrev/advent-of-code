@@ -9,8 +9,8 @@ import "core:terminal"
 import "core:terminal/ansi"
 import "core:time"
 
-split_integers :: proc(data: string, sep: string) -> [dynamic]int {
-    result: [dynamic]int
+split_integers :: proc(data: string, sep: string, allocator := context.allocator) -> [dynamic]int {
+    result := make([dynamic]int, allocator)
     data := data
     for line in strings.split_lines_iterator(&data) {
         line := line
