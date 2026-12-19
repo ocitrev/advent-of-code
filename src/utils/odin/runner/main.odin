@@ -43,9 +43,20 @@ get_build_checksum :: proc(file_path: string) -> string {
     ctx: sha2.Context_256
     sha2.init_256(&ctx)
 
-    aoc_file, _ := os.join_path({"src", "utils", "odin", "aoc", "utils.odin"}, context.temp_allocator)
-    if data, read_err := os.read_entire_file_from_path(aoc_file, context.temp_allocator); read_err == nil {
-        sha2.update(&ctx, data)
+    aoc_path, _ := os.join_path({"src", "utils", "odin", "aoc"}, context.temp_allocator)
+    w := os.walker_create(aoc_path)
+    defer os.walker_destroy(&w)
+
+    for info in os.walker_walk(&w) {
+        if path, err := os.walker_error(&w); err != nil {
+            fmt.eprintfln("failed walking %s: %s", path, err)
+            continue
+        }
+
+        if !strings.has_suffix(info.fullpath, ".odin") do continue
+        if data, read_err := os.read_entire_file_from_path(info.fullpath, context.temp_allocator); read_err == nil {
+            sha2.update(&ctx, data)
+        }
     }
 
     if data, read_err := os.read_entire_file_from_path(file_path, context.temp_allocator); read_err == nil {
