@@ -26,7 +26,6 @@ main :: proc() {
     assert(312_453 == part2)
 }
 
-Direction :: utils.Direction
 Coord :: utils.Coord
 
 // https://stackoverflow.com/a/61231766
@@ -43,31 +42,18 @@ spiral :: proc(n: int) -> Coord {
     return {k, k - (m - n - t)}
 }
 
-part1 :: proc(input: int) -> int {
-    p := spiral(input)
-    return abs(p.x) + abs(p.y)
-}
-
-get_neighbors :: proc(p: Coord) -> [8]Coord {
-    return [8]Coord{
-        utils.vec_add(p, Direction.North),
-        utils.vec_add(p, Direction.North_East),
-        utils.vec_add(p, Direction.East),
-        utils.vec_add(p, Direction.South_East),
-        utils.vec_add(p, Direction.South),
-        utils.vec_add(p, Direction.South_West),
-        utils.vec_add(p, Direction.West),
-        utils.vec_add(p, Direction.North_West),
-    }
-}
-
 sum_adjacent :: proc(grid: map[Coord]int, p: Coord) -> int {
     total := 0
-    for n in get_neighbors(p) {
+    for n in utils.get_neighbours(p) {
         total += grid[n] or_continue
     }
 
     return max(1, total)
+}
+
+part1 :: proc(input: int) -> int {
+    p := spiral(input)
+    return abs(p.x) + abs(p.y)
 }
 
 part2 :: proc(input: int) -> int {

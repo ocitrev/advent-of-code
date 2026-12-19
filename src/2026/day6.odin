@@ -90,7 +90,7 @@ grid_parse :: proc(input: string) -> Grid {
         grid.by_pos[p] = next
         delete_key(&remain, next)
 
-        switch dir {
+        #partial switch dir {
         case .East:
             if p.x == grid.size - limit {
                 dir = utils.rotate_90_right(dir)
@@ -146,7 +146,7 @@ add_light :: proc(lights: ^Lights, from, to: int) {
 }
 
 need_corner :: proc(dir: Direction, p: Coord, size: int) -> bool {
-    switch dir {
+    #partial switch dir {
     case .East:
         return p.x == size
     case .South:
