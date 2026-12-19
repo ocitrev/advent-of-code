@@ -38,8 +38,7 @@ Part :: enum {
     Part2 = 2,
 }
 
-print_ans_int :: proc(part: Part, #any_int value: int)
-{
+print_ans_int :: proc(part: Part, #any_int value: int) {
     fmt.printfln("  Part %v: %v", int(part), value)
     if value == 0 do return
     set_clipboard(fmt.tprintf("%v", value))

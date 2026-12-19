@@ -15,13 +15,21 @@ Direction :: enum{
     East,
     South,
     West,
+    North_East,
+    South_East,
+    South_West,
+    North_West,
 }
 
 Direction_Vector :: [Direction]Coord{
-    .North = Coord{  0, -1 },
-    .East  = Coord{  1,  0 },
-    .South = Coord{  0,  1 },
-    .West  = Coord{ -1,  0 },
+    .North      = Coord{  0, -1 },
+    .East       = Coord{  1,  0 },
+    .South      = Coord{  0,  1 },
+    .West       = Coord{ -1,  0 },
+    .North_East = Coord{  1, -1 },
+    .South_East = Coord{  1,  1 },
+    .South_West = Coord{ -1,  1 },
+    .North_West = Coord{ -1, -1 },
 }
 
 get_dir_vector :: proc(dir: Direction) -> Coord {
@@ -30,6 +38,10 @@ get_dir_vector :: proc(dir: Direction) -> Coord {
     case .East: return Direction_Vector[.East]
     case .South: return Direction_Vector[.South]
     case .West: return Direction_Vector[.West]
+    case .North_East: return Direction_Vector[.North_East]
+    case .South_East: return Direction_Vector[.South_East]
+    case .South_West: return Direction_Vector[.South_West]
+    case .North_West: return Direction_Vector[.North_West]
     }
 
     panic("Invalid")
@@ -49,6 +61,10 @@ rotate_90_left_dir :: proc(dir: Direction) -> Direction {
     case .East: return .North
     case .South: return .East
     case .West: return .South
+    case .North_East: return .North_West
+    case .South_East: return .North_East
+    case .South_West: return .South_East
+    case .North_West: return .South_West
     }
 
     panic("Invalid")
@@ -60,6 +76,10 @@ rotate_90_right_dir :: proc(dir: Direction) -> Direction {
     case .East: return .South
     case .South: return .West
     case .West: return .North
+    case .North_East: return .South_East
+    case .South_East: return .South_West
+    case .South_West: return .North_West
+    case .North_West: return .North_East
     }
 
     panic("Invalid")
@@ -167,4 +187,11 @@ coord_formatter :: proc(fi: ^fmt.Info, arg: any, verb: rune) -> bool {
     }
 
     return false
+}
+
+import "core:testing"
+
+@(test)
+rotation_tests :: proc(t: ^testing.T) {
+    testing.expect_value(t, rotate_90_left_dir(.East), .North)
 }
