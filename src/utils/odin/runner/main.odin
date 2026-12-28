@@ -68,7 +68,7 @@ parse_utils_file_path :: proc(file_path: string) -> (result: Odin_Target, ok: bo
     switch d := os.dir(file_path); os.base(d) {
     case "runner", "aoc":
         ok = true
-        result.file_path = d
+        result.file_path, _ = os.get_absolute_path(d, context.temp_allocator)
     }
 
     return
@@ -130,6 +130,10 @@ parse_arguments :: proc(args: []string) -> Odin_Target {
     return target
 }
 
+needs_ninja :: proc(command: Command) -> bool {
+    return command == .Run
+}
+
 run_command :: proc(args: []string, command: Command) {
     target := parse_arguments(args)
 
@@ -145,9 +149,9 @@ run_command :: proc(args: []string, command: Command) {
         }
     }
 
-    if command == .Run {
-        generate_ninja_file({target})
-        build_ninja(fmt.tprintf("%v-%v%v", target.year, target.day, get_executable_extension()))
+    if needs_ninja(command) {
+        generate_ninja_file(target)
+        build_ninja()
     }
 
     run_command_target(command, target)
@@ -181,7 +185,7 @@ run_command_all :: proc(command: Command) {
         append(&targets, target)
     }
 
-    if command == .Run {
+    if needs_ninja(command) {
         generate_ninja_file(targets[:])
         build_ninja()
     }
@@ -209,9 +213,9 @@ run_command_year :: proc(command: Command, year: int) {
         append(&targets, target)
     }
 
-    if command == .Run {
+    if needs_ninja(command) {
         generate_ninja_file(targets[:])
-        build_ninja(fmt.tprintf("%v", year))
+        build_ninja()
     }
 
     for target in targets {

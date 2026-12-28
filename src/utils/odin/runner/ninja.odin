@@ -3,89 +3,38 @@ package runner
 import "core:fmt"
 import "core:os"
 import "core:strings"
-import "core:slice"
 
-generate_ninja_file :: proc(targets: []Odin_Target) {
+get_build_output :: proc() -> (string, string) {
     build_output, _ := os.join_path({"build", "odin"}, context.temp_allocator)
     build_output_absolute, _ := os.get_absolute_path(build_output, context.temp_allocator)
-    utils_aoc, _ := os.join_path({"src", "utils", "odin", "aoc"}, context.temp_allocator)
-    utils_aoc_absolute, _ := os.get_absolute_path(utils_aoc, context.temp_allocator)
-    utils_aoc_relative, _ := os.get_relative_path(build_output_absolute, utils_aoc_absolute, context.temp_allocator)
+    return build_output, build_output_absolute
+}
+
+generate_ninja_file_many_targets :: proc(targets: []Odin_Target) {
+    build_output, build_output_absolute := get_build_output()
 
     sb := strings.builder_make(context.temp_allocator)
-
-    when ODIN_OS == .Windows do ext := ".exe"
-    else do ext := ""
+    ext := get_executable_extension()
 
     ninja_content := """
-        aoc_utils = %v
-
         rule odin-build
-            command = odin build $in -file -out:$out %v
+            command = odin build $in -file -out:$out %v -export-dependencies:make -export-dependencies-file:$out.d
+            depfile = $out.d
+            deps = gcc
         """
 
-    fmt.sbprintfln(&sb, ninja_content, utils_aoc_relative, get_build_option())
+    fmt.sbprintfln(&sb, ninja_content, get_build_option())
     fmt.sbprintln(&sb)
 
-    by_years := make(map[int][dynamic]int, context.temp_allocator)
-    for target in targets {
-        days, found := by_years[target.year]
-
-        if !found {
-            days = make([dynamic]int, context.temp_allocator)
-        }
-
-        append(&days, target.day)
-        by_years[target.year] = days
-    }
-
-    years := make([dynamic]int, context.temp_allocator)
-    for y in by_years {
-        append(&years, y)
-        days := by_years[y]
-        slice.sort(days[:])
-        by_years[y] = days
-    }
-    slice.sort(years[:])
-
-    fmt.sbprint(&sb, "build all: phony")
-    for y in years {
-        fmt.sbprintf(&sb, " %v", y)
-    }
-
-    fmt.sbprintln(&sb)
-
-    for y in years {
-        days := by_years[y]
-        fmt.sbprintf(&sb, "build %v: phony", y)
-
-        for d in days {
-            fmt.sbprintf(&sb, " %v-%v%v", y, d, ext)
-        }
-
-        fmt.sbprintln(&sb)
-    }
-
-    // ajoute les dependences
-    fmt.sbprint(&sb, "build aoc-dep: phony")
-    w := os.walker_create(utils_aoc)
-    defer os.walker_destroy(&w)
-    for info in os.walker_walk(&w) {
-        if _, err := os.walker_error(&w); err != nil do continue
-        rel_path, _ := os.get_relative_path(utils_aoc_absolute, info.fullpath, context.temp_allocator)
-        fmt.sbprintf(&sb, " $aoc_utils{0}%v", os.Path_Separator, rel_path)
-    }
-    fmt.sbprintln(&sb)
-
-    is_debug := global_build_option == .Debug
+    when ODIN_OS == .Windows do add_pdb := global_build_option == .Debug
+    else do add_pdb := false
 
     for target in targets {
         assert(os.is_absolute_path(target.file_path))
         rel_path, _ := os.get_relative_path(build_output_absolute, target.file_path, context.temp_allocator)
         fmt.sbprintf(&sb, "build %v-%v%v", target.year, target.day, ext)
-        if is_debug do fmt.sbprintf(&sb, " | %v-%v%v", target.year, target.day, ".pdb")
-        fmt.sbprintf(&sb, ": odin-build %v | aoc-dep", rel_path)
-        fmt.sbprintfln(&sb, " ..{0}..{0}inputs{0}%v{0}day%v.txt", os.Path_Separator, target.year, target.day)
+        if add_pdb do fmt.sbprintf(&sb, " | %v-%v%v", target.year, target.day, ".pdb")
+        fmt.sbprintfln(&sb, ": odin-build %v", rel_path)
     }
 
     ninja_file_path, _ := os.join_path({build_output, "build.ninja"}, context.temp_allocator)
@@ -94,7 +43,40 @@ generate_ninja_file :: proc(targets: []Odin_Target) {
     _ = os.write_entire_file_from_string(ninja_file_path, strings.to_string(sb))
 }
 
-build_ninja :: proc(target_name := "") {
+generate_ninja_file_single_target :: proc(target: Odin_Target) {
+    if target.day != 0 && target.year != 0 {
+        generate_ninja_file_many_targets({target})
+        return
+    }
+
+    ext := get_executable_extension()
+    build_output, build_output_absolute := get_build_output()
+    sb := strings.builder_make(context.temp_allocator)
+
+    assert(os.is_absolute_path(target.file_path))
+    rel_path, _ := os.get_relative_path(build_output_absolute, target.file_path, context.temp_allocator)
+
+    ninja_content := """
+        rule odin-build
+            command = odin build $in -out:$out -vet -export-dependencies:make -export-dependencies-file:$out.d
+            depfile = $out.d
+            deps = gcc
+
+        build dummy-%v%v: odin-build %v
+        """
+    fmt.sbprintfln(&sb, ninja_content, os.base(rel_path), ext, rel_path)
+
+    ninja_file_path, _ := os.join_path({build_output, "build.ninja"}, context.temp_allocator)
+    os.make_directory_all(build_output)
+    _ = os.write_entire_file_from_string(ninja_file_path, strings.to_string(sb))
+}
+
+generate_ninja_file :: proc {
+    generate_ninja_file_single_target,
+    generate_ninja_file_many_targets,
+}
+
+build_ninja :: proc() {
     build_output, _ := os.join_path({"build", "odin"}, context.temp_allocator)
     desc := os.Process_Desc {
         command = {
@@ -102,14 +84,9 @@ build_ninja :: proc(target_name := "") {
             "-C",
             build_output,
             "--quiet",
-            target_name,
         },
         stdout = os.stdout,
         stderr = os.stderr,
-    }
-
-    if len(target_name) == 0 {
-        desc.command, _ = slice.split_last(desc.command)
     }
 
     process, start_err := os.process_start(desc)
