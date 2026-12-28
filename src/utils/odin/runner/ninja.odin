@@ -68,12 +68,12 @@ generate_ninja_file :: proc(targets: []Odin_Target) {
 
     // ajoute les dependences
     fmt.sbprint(&sb, "build aoc-dep: phony")
-    w := os.walker_create("src/utils/odin/aoc")
+    w := os.walker_create(utils_aoc)
     defer os.walker_destroy(&w)
     for info in os.walker_walk(&w) {
         if _, err := os.walker_error(&w); err != nil do continue
         rel_path, _ := os.get_relative_path(utils_aoc_absolute, info.fullpath, context.temp_allocator)
-        fmt.sbprintf(&sb, " $aoc_utils%v%v", os.Path_Separator, rel_path)
+        fmt.sbprintf(&sb, " $aoc_utils{0}%v", os.Path_Separator, rel_path)
     }
     fmt.sbprintln(&sb)
 
@@ -81,19 +81,9 @@ generate_ninja_file :: proc(targets: []Odin_Target) {
 
     for target in targets {
         assert(os.is_absolute_path(target.file_path))
-        rel_path, err := os.get_relative_path(build_output_absolute, target.file_path, context.temp_allocator)
-        if err != nil {
-            fatal_errorf("get_relative_path: %v", err)
-        }
-        target_name := fmt.tprintf("%v-%v%v", target.year, target.day, ext)
-
-        fmt.sbprintf(&sb, "build %v", target_name)
-
-        if is_debug {
-            pdb_name := fmt.tprintf("%v-%v%v", target.year, target.day, ".pdb")
-            fmt.sbprintf(&sb, " | %v", pdb_name)
-        }
-
+        rel_path, _ := os.get_relative_path(build_output_absolute, target.file_path, context.temp_allocator)
+        fmt.sbprintf(&sb, "build %v-%v%v", target.year, target.day, ext)
+        if is_debug do fmt.sbprintf(&sb, " | %v-%v%v", target.year, target.day, ".pdb")
         fmt.sbprintf(&sb, ": odin-build %v | aoc-dep", rel_path)
         fmt.sbprintfln(&sb, " ..{0}..{0}inputs{0}%v{0}day%v.txt", os.Path_Separator, target.year, target.day)
     }
