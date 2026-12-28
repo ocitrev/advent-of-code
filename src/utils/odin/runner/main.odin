@@ -1,7 +1,5 @@
 package runner
 
-import "core:crypto/sha2"
-import "core:encoding/hex"
 import "core:fmt"
 import "core:os"
 import "core:strconv"
@@ -37,40 +35,7 @@ main :: proc() {
     }
 }
 
-global_build_option := BuildMode.Debug
-
-get_build_checksum :: proc(file_path: string) -> string {
-    ctx: sha2.Context_256
-    sha2.init_256(&ctx)
-
-    aoc_path, _ := os.join_path({"src", "utils", "odin", "aoc"}, context.temp_allocator)
-    w := os.walker_create(aoc_path)
-    defer os.walker_destroy(&w)
-
-    for info in os.walker_walk(&w) {
-        if path, err := os.walker_error(&w); err != nil {
-            fmt.eprintfln("failed walking %s: %s", path, err)
-            continue
-        }
-
-        if !strings.has_suffix(info.fullpath, ".odin") do continue
-        if data, read_err := os.read_entire_file_from_path(info.fullpath, context.temp_allocator); read_err == nil {
-            sha2.update(&ctx, data)
-        }
-    }
-
-    if data, read_err := os.read_entire_file_from_path(file_path, context.temp_allocator); read_err == nil {
-        sha2.update(&ctx, data)
-    }
-
-    file_hash := [32]u8{}
-    sha2.final(&ctx, file_hash[:])
-
-    return fmt.tprintf("%v-%s",
-        get_build_option(global_build_option),
-        hex.encode(file_hash[:], context.temp_allocator),
-    )
-}
+global_build_option := Build_Mode.Debug
 
 Odin_Target :: struct {
     year: int,
@@ -84,9 +49,14 @@ get_year :: proc() -> int {
     return year
 }
 
-parse_puzzle_file_path :: proc(file_path: string) -> (result: Odin_Target, ok: bool) {
-    result = Odin_Target{file_path = file_path}
-    pattern := match.pattern_case_insensitive("[/\\](%d+)[/\\]day(%d+)%.odin")
+parse_puzzle_file_path :: proc(file_path: string, allocator := context.temp_allocator) -> (result: Odin_Target, ok: bool) {
+    if os.is_absolute_path(file_path) {
+        result.file_path = strings.clone(file_path, allocator)
+    } else {
+        result.file_path, _ = os.get_absolute_path(file_path, allocator)
+    }
+
+    pattern := match.pattern_case_insensitive("[/\\](%d+)[/\\]day(%d+)%.odin", allocator=allocator)
     matcher := match.matcher_init(file_path, pattern)
     _ = match.matcher_match(&matcher) or_return
     result.year = strconv.parse_int(match.matcher_capture(&matcher, 0)) or_else 0
@@ -154,6 +124,7 @@ parse_arguments :: proc(args: []string) -> Odin_Target {
         if target.year == 0 do target.year = get_year()
         parts := [?]string{"src", fmt.tprint(target.year), fmt.tprintf("day%v.odin", target.day)}
         target.file_path, _ = os.join_path(parts[:], context.temp_allocator)
+        target.file_path, _ = os.get_absolute_path(target.file_path, context.temp_allocator)
     }
 
     return target
@@ -174,6 +145,11 @@ run_command :: proc(args: []string, command: Command) {
         }
     }
 
+    if command == .Run {
+        generate_ninja_file({target})
+        build_ninja(fmt.tprintf("%v-%v%v", target.year, target.day, get_executable_extension()))
+    }
+
     run_command_target(command, target)
 }
 
@@ -192,6 +168,8 @@ run_command_all :: proc(command: Command) {
     w := os.walker_create("src")
     defer os.walker_destroy(&w)
 
+    targets := make([dynamic]Odin_Target, context.temp_allocator)
+
     for info in os.walker_walk(&w) {
         if path, err := os.walker_error(&w); err != nil {
             fmt.eprintfln("failed walking %s: %s", path, err)
@@ -199,8 +177,17 @@ run_command_all :: proc(command: Command) {
         }
 
         if !strings.has_suffix(info.fullpath, ".odin") do continue
-        p := parse_puzzle_file_path(info.fullpath) or_continue
-        run_command_target(command, p)
+        target := parse_puzzle_file_path(info.fullpath) or_continue
+        append(&targets, target)
+    }
+
+    if command == .Run {
+        generate_ninja_file(targets[:])
+        build_ninja()
+    }
+
+    for target in targets {
+        run_command_target(command, target)
     }
 }
 
@@ -209,6 +196,8 @@ run_command_year :: proc(command: Command, year: int) {
     w := os.walker_create(start_dir)
     defer os.walker_destroy(&w)
 
+    targets := make([dynamic]Odin_Target, context.temp_allocator)
+
     for info in os.walker_walk(&w) {
         if path, err := os.walker_error(&w); err != nil {
             fmt.eprintfln("failed walking %s: %s", path, err)
@@ -216,8 +205,25 @@ run_command_year :: proc(command: Command, year: int) {
         }
 
         if !strings.has_suffix(info.fullpath, ".odin") do continue
-        p := parse_puzzle_file_path(info.fullpath) or_continue
-        run_command_target(command, p)
+        target := parse_puzzle_file_path(info.fullpath) or_continue
+        append(&targets, target)
+    }
+
+    if command == .Run {
+        generate_ninja_file(targets[:])
+        build_ninja(fmt.tprintf("%v", year))
+    }
+
+    for target in targets {
+        run_command_target(command, target)
+    }
+}
+
+get_executable_extension :: proc() -> string {
+    when ODIN_OS == .Windows {
+        return ".exe"
+    } else {
+        return ""
     }
 }
 
@@ -227,30 +233,8 @@ execute_day :: proc(target: Odin_Target) {
         return
     }
 
-    checksum := get_build_checksum(target.file_path)
-
-    when ODIN_OS == .Windows {
-        ext := ".exe"
-    } else {
-        ext := ""
-    }
-
-    parts := [?]string{"build", "odin", fmt.tprintf("%v-%v%v", target.year, target.day, ext)}
+    parts := [?]string{"build", "odin", fmt.tprintf("%v-%v%v", target.year, target.day, get_executable_extension())}
     exe_path, _ := os.join_path(parts[:], context.temp_allocator)
-
-    when ODIN_OS == .Windows {
-        last_build_path := fmt.tprintf("%v:last-build", exe_path)
-    } else {
-        last_build_path := fmt.tprintf("%v.last-build", exe_path)
-    }
-
-    data, read_err := os.read_entire_file_from_path(last_build_path, context.temp_allocator)
-
-    if read_err != nil || string(data) != checksum {
-        odin_build(target.file_path, exe_path)
-        _ = os.write_entire_file_from_string(last_build_path, checksum)
-    }
-
     run_exe(exe_path)
 }
 
@@ -298,13 +282,13 @@ check_day :: proc(target: Odin_Target) {
     if wait_err != nil do fmt.panicf("Failed to execute: %v", wait_err)
 }
 
-BuildMode :: enum {
+Build_Mode :: enum {
     Debug,
     Release,
 }
 
-get_build_option :: proc(mode: BuildMode) -> string {
-    switch mode {
+get_build_option :: proc() -> string {
+    switch global_build_option {
     case .Debug:
         return "-debug"
     case .Release:
@@ -312,32 +296,6 @@ get_build_option :: proc(mode: BuildMode) -> string {
     }
 
     return {}
-}
-
-odin_build :: proc(source_file_path, exe_path: string) {
-    desc := os.Process_Desc {
-        command = {
-            "odin",
-            "build",
-            source_file_path,
-            "-file",
-            strings.concatenate({"-out:", exe_path}),
-            get_build_option(global_build_option),
-        },
-        stdout = os.stdout,
-        stderr = os.stderr,
-    }
-
-    os.make_directory_all(os.dir(exe_path))
-
-    process, start_err := os.process_start(desc)
-    if start_err != nil {
-        fatal_errorf("Failed to execute %v, error: %#v", desc.command[0], start_err)
-    }
-
-    state, wait_err := os.process_wait(process)
-    if wait_err != nil do fmt.panicf("Failed to execute: %v", wait_err)
-    if state.exit_code != 0 do os.exit(state.exit_code)
 }
 
 run_exe :: proc(exe_path: string) {
