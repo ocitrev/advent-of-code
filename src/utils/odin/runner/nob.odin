@@ -6,13 +6,12 @@ import "core:time"
 
 get_file_timestamp :: proc(file_path: string) -> (result: i64, err: os.Error) {
     file_time := os.last_write_time_by_name(file_path) or_return
-    return time.time_to_unix_nano(file_time), nil
+    result = time.time_to_unix_nano(file_time)
+    return
 }
 
 needs_rebuild :: proc(target_path: string) -> (result: bool, err: os.Error) {
-    this_package := os.dir(get_current_file_path())
-
-    w := os.walker_create(this_package)
+    w := os.walker_create(#directory)
     defer os.walker_destroy(&w)
 
     ts_target := get_file_timestamp(target_path) or_return
@@ -21,15 +20,12 @@ needs_rebuild :: proc(target_path: string) -> (result: bool, err: os.Error) {
         ts := get_file_timestamp(info.fullpath) or_return
 
         if ts > ts_target {
-            return true, nil
+            result = true
+            break
         }
     }
 
-    return false, nil
-}
-
-get_current_file_path :: proc(loc := #caller_location) -> string {
-    return loc.file_path
+    return
 }
 
 // fortement inspiré de https://github.com/tsoding/nob.h
@@ -60,7 +56,7 @@ rebuild_self_if_needed :: proc() {
 }
 
 build_this_package :: proc(target_path: string) -> int {
-    this_file := get_current_file_path()
+    this_file := #file
 
     command := []string{
         "odin",
