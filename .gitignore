@@ -5,9 +5,11 @@
 .vscode/
 .zig-cache/
 /build/
-Cargo.lock
 /odin-runner
 /odin-runner.exe
+/odin-runner.exe.old
+/odin-runner.old
+Cargo.lock
 tags
 target/
 zig-out/

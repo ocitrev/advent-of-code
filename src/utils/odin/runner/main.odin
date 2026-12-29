@@ -176,6 +176,14 @@ run_command_target :: proc(command: Command, target: Odin_Target, run_option := 
     }
 }
 
+sort_targets :: proc(targets: []Odin_Target) {
+    slice.sort_by(targets, proc(a, b: Odin_Target) -> bool {
+        if a.year < b.year do return true
+        if a.year > b.year do return false
+        return a.day < b.day
+    })
+}
+
 run_command_all :: proc(command: Command) {
     w := os.walker_create("src")
     defer os.walker_destroy(&w)
@@ -192,6 +200,8 @@ run_command_all :: proc(command: Command) {
         target := parse_puzzle_file_path(info.fullpath) or_continue
         append(&targets, target)
     }
+
+    sort_targets(targets[:])
 
     if needs_ninja(command) {
         generate_ninja_file(targets[:])
@@ -220,6 +230,8 @@ run_command_year :: proc(command: Command, year: int) {
         target := parse_puzzle_file_path(info.fullpath) or_continue
         append(&targets, target)
     }
+
+    sort_targets(targets[:])
 
     if needs_ninja(command) {
         generate_ninja_file(targets[:])
