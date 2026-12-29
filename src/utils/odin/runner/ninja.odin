@@ -18,7 +18,7 @@ generate_ninja_file_many_targets :: proc(targets: []Odin_Target) {
 
     ninja_content := """
         rule odin-build
-            command = odin build $in -file -out:$out %v -export-dependencies:make -export-dependencies-file:$out.d
+            command = odin build $in -file -out:$out -vet -export-dependencies:make -export-dependencies-file:$out.d %v
             depfile = $out.d
             deps = gcc
         """
@@ -97,4 +97,8 @@ build_ninja :: proc() {
     state, wait_err := os.process_wait(process)
     if wait_err != nil do fmt.panicf("Failed to wait for process: %v", wait_err)
     if state.exit_code != 0 do os.exit(state.exit_code)
+}
+
+needs_ninja :: proc(command: Command) -> bool {
+    return command == .Run
 }

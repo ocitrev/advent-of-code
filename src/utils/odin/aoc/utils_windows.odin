@@ -91,7 +91,7 @@ set_clipboard_platform :: proc(text: string) -> bool {
 
     if EmptyClipboard() == 0 do return false
 
-    formats := [?]string {
+    formats := []string{
         "ExcludeClipboardContentFromMonitorProcessing",
         "CanIncludeInClipboardHistory",
         "CanUploadToCloudClipboard",

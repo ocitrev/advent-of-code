@@ -2,6 +2,7 @@ package runner
 
 import "core:fmt"
 import "core:os"
+import "core:slice"
 import "core:strconv"
 import "core:strings"
 import "core:text/match"
@@ -43,12 +44,14 @@ Odin_Target :: struct {
     file_path: string,
 }
 
+@(require_results)
 get_year :: proc() -> int {
     now := time.now()
     year, _, _ := time.date(now)
     return year
 }
 
+@(require_results)
 parse_puzzle_file_path :: proc(file_path: string, allocator := context.temp_allocator) -> (result: Odin_Target, ok: bool) {
     if os.is_absolute_path(file_path) {
         result.file_path = strings.clone(file_path, allocator)
@@ -64,6 +67,7 @@ parse_puzzle_file_path :: proc(file_path: string, allocator := context.temp_allo
     return result, true
 }
 
+@(require_results)
 parse_utils_file_path :: proc(file_path: string) -> (result: Odin_Target, ok: bool) {
     switch d := os.dir(file_path); os.base(d) {
     case "runner", "aoc":
@@ -83,6 +87,7 @@ fatal_error :: proc(message: string) {
     os.exit(1)
 }
 
+@(require_results)
 parse_arguments :: proc(args: []string) -> Odin_Target {
     target := Odin_Target{}
 
@@ -122,16 +127,12 @@ parse_arguments :: proc(args: []string) -> Odin_Target {
 
     if target.day != 0 && len(target.file_path) == 0 {
         if target.year == 0 do target.year = get_year()
-        parts := [?]string{"src", fmt.tprint(target.year), fmt.tprintf("day%v.odin", target.day)}
+        parts := []string{"src", fmt.tprint(target.year), fmt.tprintf("day%v.odin", target.day)}
         target.file_path, _ = os.join_path(parts[:], context.temp_allocator)
         target.file_path, _ = os.get_absolute_path(target.file_path, context.temp_allocator)
     }
 
     return target
-}
-
-needs_ninja :: proc(command: Command) -> bool {
-    return command == .Run
 }
 
 run_command :: proc(args: []string, command: Command) {
@@ -223,6 +224,7 @@ run_command_year :: proc(command: Command, year: int) {
     }
 }
 
+@(require_results)
 get_executable_extension :: proc() -> string {
     when ODIN_OS == .Windows {
         return ".exe"
@@ -237,19 +239,31 @@ execute_day :: proc(target: Odin_Target) {
         return
     }
 
-    parts := [?]string{"build", "odin", fmt.tprintf("%v-%v%v", target.year, target.day, get_executable_extension())}
+    parts := []string{
+        "build",
+        "odin",
+        fmt.tprintf("%v-%v%v", target.year, target.day, get_executable_extension()),
+    }
+
     exe_path, _ := os.join_path(parts[:], context.temp_allocator)
     run_exe(exe_path)
 }
 
 test_day :: proc(target: Odin_Target) {
-    command := make([dynamic]string, 0, context.temp_allocator)
-    append(&command, "odin", "test", target.file_path)
-    if target.year != 0 || target.day != 0 do append(&command, "-file")
-    append(&command, "-define:ODIN_TEST_LOG_LEVEL=warning")
+    command := []string{
+        "odin",
+        "test",
+        target.file_path,
+        "-define:ODIN_TEST_LOG_LEVEL=warning",
+        "-file",
+    }
+
+    if target.year == 0 && target.day == 0 {
+        command, _ = slice.split_last(command)
+    }
 
     desc := os.Process_Desc {
-        command = command[:],
+        command = command,
         stdout = os.stdout,
         stderr = os.stderr,
     }
@@ -264,13 +278,21 @@ test_day :: proc(target: Odin_Target) {
 }
 
 check_day :: proc(target: Odin_Target) {
-    command := make([dynamic]string, 0, context.temp_allocator)
-    append(&command, "odin", "check", target.file_path)
-    if target.year != 0 || target.day != 0 do append(&command, "-file")
-    append(&command, "-vet", "-strict-style")
+    command := []string{
+        "odin",
+        "check",
+        target.file_path,
+        "-vet",
+        "-strict-style",
+        "-file",
+    }
+
+    if target.year == 0 && target.day == 0 {
+        command, _ = slice.split_last(command)
+    }
 
     desc := os.Process_Desc {
-        command = command[:],
+        command = command,
         stdin = nil,
         stdout = os.stdout,
         stderr = os.stderr,
@@ -291,6 +313,7 @@ Build_Mode :: enum {
     Release,
 }
 
+@(require_results)
 get_build_option :: proc() -> string {
     switch global_build_option {
     case .Debug:

@@ -76,10 +76,10 @@ import "core:testing"
 
 @(test)
 example :: proc(t: ^testing.T) {
-    example1 := [?]int{16,10,15,5,1,11,7,19,6,12,4}
-    example2 := [?]int{28,33,18,42,31,14,46,20,48,47,24,23,49,45,19,38,39,11,1,32,25,35,8,17,7,9,4,2,34,10,3}
-    testing.expect_value(t, part1(example1[:]), 35)
-    testing.expect_value(t, part1(example2[:]), 220)
-    testing.expect_value(t, part2(example1[:]), 8)
-    testing.expect_value(t, part2(example2[:]), 19208)
+    example1 := []int{16,10,15,5,1,11,7,19,6,12,4}
+    example2 := []int{28,33,18,42,31,14,46,20,48,47,24,23,49,45,19,38,39,11,1,32,25,35,8,17,7,9,4,2,34,10,3}
+    testing.expect_value(t, part1(example1), 35)
+    testing.expect_value(t, part1(example2), 220)
+    testing.expect_value(t, part2(example1), 8)
+    testing.expect_value(t, part2(example2), 19208)
 }
