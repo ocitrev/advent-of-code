@@ -37,7 +37,7 @@ zig steps='' release='' cpp='' *options:
     zig build --prefix build/zig {{ steps }} {{ release }} {{ cpp }} {{ options }}
 
 odin *args:
-    ./odin-runner.sh {{ args }}
+    ./odin-runner {{ args }}
 
 pull:
     git pull --recurse-submodules --rebase --autostash
