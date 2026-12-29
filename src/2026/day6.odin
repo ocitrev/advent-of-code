@@ -10,9 +10,6 @@ main :: proc() {
     // https://adventofcode.com/2026/day/6
     utils.print_title(2026, 6, "Obscured Airfield")
 
-    m := utils.monitor_start()
-    defer utils.monitor_end(m)
-
     grid := grid_parse(INPUT)
     defer grid_delete(grid)
 

@@ -10,10 +10,6 @@ INPUT :: #load("../../inputs/2026/day2.txt", string)
 main :: proc() {
     // https://adventofcode.com/2026/day/2
     utils.print_title(2026, 2, "Fulminating Farmland")
-
-    m := utils.monitor_start()
-    defer utils.monitor_end(m)
-
     input := strings.trim_right(INPUT, "\n")
 
     part1 := part1(input)

@@ -4,6 +4,7 @@ export ZIG_GLOBAL_CACHE_DIR := zig-cache-dir
 export NINJA_STATUS := '[%s/%t %p :: %e] '
 configure-cpp := "cmake -G 'Ninja Multi-Config' -S . -B build/cpp -DCMAKE_C_COMPILER='zig;cc' -DCMAKE_CXX_COMPILER='zig;c++'"
 exe-ext := if os() == 'windows' { '.exe' } else { '' }
+odin-runner := 'odin-runner' + exe-ext
 
 alias p := pull
 
@@ -37,6 +38,7 @@ zig steps='' release='' cpp='' *options:
     zig build --prefix build/zig {{ steps }} {{ release }} {{ cpp }} {{ options }}
 
 odin *args:
+    {{ if path_exists(odin-runner) == 'true' { '' } else { 'odin build src/utils/odin/runner -out:' + odin-runner } }}
     ./odin-runner {{ args }}
 
 pull:

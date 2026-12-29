@@ -8,12 +8,7 @@ INPUT :: #load("../../inputs/2026/day1.txt", string)
 main :: proc() {
     // https://adventofcode.com/2026/day/1
     utils.print_title(2026, 1, "Dusty Shed")
-
-    m := utils.monitor_start()
-    defer utils.monitor_end(m)
-
-    input := utils.split_integers(INPUT, "\n")
-    defer delete(input)
+    input := utils.split_integers(INPUT, "\n", context.temp_allocator)
 
     part1 := part1(input[:])
     utils.print_ans(.Part1, part1)

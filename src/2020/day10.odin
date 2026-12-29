@@ -10,10 +10,6 @@ INPUT :: #load("../../inputs/2020/day10.txt", string)
 main :: proc() {
     // https://adventofcode.com/2020/day/10
     utils.print_title(2020, 10, "Adapter Array")
-
-    m := utils.monitor_start()
-    defer utils.monitor_end(m)
-
     adapters := parse_adapters(INPUT, context.temp_allocator)
 
     part1 := part1(adapters[:])

@@ -160,10 +160,15 @@ run_command :: proc(args: []string, command: Command) {
     run_command_target(command, target)
 }
 
-run_command_target :: proc(command: Command, target: Odin_Target) {
+Run_Option :: enum {
+    None,
+    Batch,
+}
+
+run_command_target :: proc(command: Command, target: Odin_Target, run_option := Run_Option.None) {
     switch command {
     case .Run:
-        execute_day(target)
+        execute_day(target, run_option)
     case .Check:
         check_day(target)
     case .Test:
@@ -194,7 +199,7 @@ run_command_all :: proc(command: Command) {
     }
 
     for target in targets {
-        run_command_target(command, target)
+        run_command_target(command, target, .Batch)
     }
 }
 
@@ -222,7 +227,7 @@ run_command_year :: proc(command: Command, year: int) {
     }
 
     for target in targets {
-        run_command_target(command, target)
+        run_command_target(command, target, .Batch)
     }
 }
 
@@ -235,7 +240,7 @@ get_executable_extension :: proc() -> string {
     }
 }
 
-execute_day :: proc(target: Odin_Target) {
+execute_day :: proc(target: Odin_Target, run_option: Run_Option) {
     if target.year == 0 && target.day == 0 {
         fmt.println("WARNING: Nothing to run")
         return
@@ -248,7 +253,7 @@ execute_day :: proc(target: Odin_Target) {
     }
 
     exe_path, _ := os.join_path(parts[:], context.temp_allocator)
-    run_exe(exe_path)
+    run_exe(exe_path, run_option)
 }
 
 test_day :: proc(target: Odin_Target) {
@@ -327,12 +332,15 @@ get_build_option :: proc() -> string {
     return {}
 }
 
-run_exe :: proc(exe_path: string) {
+run_exe :: proc(exe_path: string, option: Run_Option) {
     desc := os.Process_Desc {
         command = {exe_path},
         stdout = os.stdout,
         stderr = os.stderr,
     }
+
+    if option == .Batch do os.set_env("AOC_BATCH", "1")
+    defer if option == .Batch do os.unset_env("AOC_BATCH")
 
     process, start_err := os.process_start(desc)
 

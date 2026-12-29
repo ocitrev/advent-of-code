@@ -18,7 +18,7 @@ generate_ninja_file_many_targets :: proc(targets: []Odin_Target) {
 
     ninja_content := """
         rule odin-build
-            command = odin build $in -file -out:$out -vet -export-dependencies:make -export-dependencies-file:$out.d %v
+            command = odin build $in -file -out:$out -export-dependencies:make -export-dependencies-file:$out.d %v
             depfile = $out.d
             deps = gcc
         """
@@ -58,7 +58,7 @@ generate_ninja_file_single_target :: proc(target: Odin_Target) {
 
     ninja_content := """
         rule odin-build
-            command = odin build $in -out:$out -vet -export-dependencies:make -export-dependencies-file:$out.d
+            command = odin build $in -out:$out -export-dependencies:make -export-dependencies-file:$out.d
             depfile = $out.d
             deps = gcc
 

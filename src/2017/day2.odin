@@ -9,10 +9,6 @@ INPUT :: #load("../../inputs/2017/day2.txt", string)
 main :: proc() {
     // https://adventofcode.com/2017/day/2
     utils.print_title(2017, 2, "Corruption Checksum")
-
-    m := utils.monitor_start()
-    defer utils.monitor_end(m)
-
     input := strings.trim_right(INPUT, "\n")
 
     part1 := part1(input)

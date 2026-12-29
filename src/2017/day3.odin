@@ -10,10 +10,6 @@ INPUT :: #load("../../inputs/2017/day3.txt", string)
 main :: proc() {
     // https://adventofcode.com/2017/day/3
     utils.print_title(2017, 3, "Spiral Memory")
-
-    m := utils.monitor_start()
-    defer utils.monitor_end(m)
-
     input, ok := strconv.parse_int(strings.trim_right_space(INPUT))
     assert(ok)
 

@@ -9,10 +9,6 @@ INPUT :: #load("../../inputs/2015/day2.txt", string)
 main :: proc() {
     // https://adventofcode.com/2015/day/2
     utils.print_title(2015, 2, "I Was Told There Would Be No Math")
-
-    m := utils.monitor_start()
-    defer utils.monitor_end(m)
-
     input := strings.trim_right(INPUT, "\n")
 
     part1 := part1(input)

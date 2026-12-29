@@ -32,13 +32,18 @@ needs_rebuild :: proc(target_path: string) -> (result: bool, err: os.Error) {
 rebuild_self_if_needed :: proc() {
     this_exe, _ := os.get_executable_path(context.temp_allocator)
 
+    old_exe := fmt.tprintf("%v.old", this_exe)
+
+    // try to delete, do not warn if it fails
+    os.remove(old_exe)
+
     rebuild, build_err := needs_rebuild(this_exe)
     if build_err != nil {
         fatal_errorf("needs_rebuild failed: %#v", build_err)
     }
 
     if !rebuild do return
-    old_exe := fmt.tprintf("%v.old", this_exe)
+
     if err := os.rename(this_exe, old_exe); err != nil {
         fatal_errorf("os.rename failed: %#v", err)
     }

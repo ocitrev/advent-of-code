@@ -8,10 +8,6 @@ INPUT :: #load("../../inputs/2015/day3.txt", string)
 main :: proc() {
     // https://adventofcode.com/2015/day/3
     utils.print_title(2015, 3, "Perfectly Spherical Houses in a Vacuum")
-
-    m := utils.monitor_start()
-    defer utils.monitor_end(m)
-
     input := strings.trim_right(INPUT, "\n")
 
     part1 := part1(input)

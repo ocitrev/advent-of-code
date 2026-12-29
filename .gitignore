@@ -6,6 +6,8 @@
 .zig-cache/
 /build/
 Cargo.lock
+/odin-runner
+/odin-runner.exe
 tags
 target/
 zig-out/

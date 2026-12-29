@@ -29,8 +29,10 @@ exchange :: proc(value: ^$T, new_value: T) -> T {
     return old
 }
 
-print_title :: proc(year, day: int, title: string) {
+@(deferred_out=monitor_end)
+print_title :: proc(year, day: int, title: string) -> Monitor {
     fmt.printfln("Day %v, %v: %v", day, year, title)
+    return monitor_start()
 }
 
 Part :: enum {
@@ -66,7 +68,21 @@ print_ans :: proc{
     print_ans_coord,
 }
 
+@private
+is_batch_mode :: proc() -> bool {
+    buffer := [256]u8{}
+    value := os.get_env(buffer[:], "AOC_BATCH")
+    switch value {
+    case "1", "on":
+        return true
+    }
+
+    return false
+}
+
+@private
 set_clipboard :: proc(text: string) -> bool {
+    if is_batch_mode() do return false
     return set_clipboard_platform(text)
 }
 
@@ -74,12 +90,14 @@ Monitor :: struct {
     sw: time.Stopwatch,
 }
 
+@private
 monitor_start :: proc() -> Monitor {
     sw: time.Stopwatch
     time.stopwatch_start(&sw)
     return {sw}
 }
 
+@private
 monitor_end :: proc(m: Monitor) {
     elapsed := time.stopwatch_duration(m.sw)
     color: string

@@ -308,10 +308,6 @@ INPUT :: #load("../../inputs/$Year/day$Day.txt", string)
 main :: proc() {
     // https://adventofcode.com/$Year/day/$Day
     utils.print_title($Year, $Day, "")
-
-    m := utils.monitor_start()
-    defer utils.monitor_end(m)
-
     input := strings.trim_right(INPUT, "\n")
 
     part1 := part1()
