@@ -40,7 +40,7 @@ generate_ninja_file_many_targets :: proc(targets: []Odin_Target) {
     ninja_file_path, _ := os.join_path({build_output, "build.ninja"}, context.temp_allocator)
     os.make_directory_all(build_output)
 
-    _ = os.write_entire_file_from_string(ninja_file_path, strings.to_string(sb))
+    _ = os.write_entire_file(ninja_file_path, strings.to_string(sb))
 }
 
 generate_ninja_file_single_target :: proc(target: Odin_Target) {
@@ -68,7 +68,7 @@ generate_ninja_file_single_target :: proc(target: Odin_Target) {
 
     ninja_file_path, _ := os.join_path({build_output, "build.ninja"}, context.temp_allocator)
     os.make_directory_all(build_output)
-    _ = os.write_entire_file_from_string(ninja_file_path, strings.to_string(sb))
+    _ = os.write_entire_file(ninja_file_path, strings.to_string(sb))
 }
 
 generate_ninja_file :: proc {

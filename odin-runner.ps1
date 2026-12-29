@@ -10,7 +10,7 @@ if ($IsWindows) {
 
 if (-not (Test-Path $runner_exe)) {
     $runner_path = Join-Path $PSScriptRoot src utils odin runner
-    odin build $runner_path -o:speed "-out:$runner_exe"
+    odin build $runner_path "-out:$runner_exe"
 }
 
 & $runner_exe @args

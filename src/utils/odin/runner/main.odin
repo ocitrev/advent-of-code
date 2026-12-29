@@ -15,6 +15,8 @@ Command :: enum {
 }
 
 main :: proc() {
+    rebuild_self_if_needed()
+
     if len(os.args) < 2 {
         print_usage()
         return
