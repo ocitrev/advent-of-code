@@ -4,15 +4,15 @@ import "core:fmt"
 import "core:os"
 import "core:strings"
 
-get_build_output :: proc() -> (string, string) {
-    build_output, _ := os.join_path({"build", "odin"}, context.temp_allocator)
-    build_output_absolute, _ := os.get_absolute_path(build_output, context.temp_allocator)
-    return build_output, build_output_absolute
+get_build_output :: proc() -> (build_output, build_output_absolute: string, err: Error) {
+    build_output = os.join_path({"build", "odin"}, context.temp_allocator) or_return
+    os.make_directory_all(build_output) or_return
+    build_output_absolute = os.get_absolute_path(build_output, context.temp_allocator) or_return
+    return
 }
 
-generate_ninja_file_many_targets :: proc(targets: []Odin_Target) {
-    build_output, build_output_absolute := get_build_output()
-
+generate_ninja_file_many_targets :: proc(targets: []Odin_Target) -> (err: Error) {
+    build_output, build_output_absolute := get_build_output() or_return
     sb := strings.builder_make(context.temp_allocator)
     ext := get_executable_extension()
 
@@ -31,30 +31,29 @@ generate_ninja_file_many_targets :: proc(targets: []Odin_Target) {
 
     for target in targets {
         assert(os.is_absolute_path(target.file_path))
-        rel_path, _ := os.get_relative_path(build_output_absolute, target.file_path, context.temp_allocator)
+        rel_path := os.get_relative_path(build_output_absolute, target.file_path, context.temp_allocator) or_return
         fmt.sbprintf(&sb, "build %v-%v%v", target.year, target.day, ext)
         if add_pdb do fmt.sbprintf(&sb, " | %v-%v%v", target.year, target.day, ".pdb")
         fmt.sbprintfln(&sb, ": odin-build %v", rel_path)
     }
 
-    ninja_file_path, _ := os.join_path({build_output, "build.ninja"}, context.temp_allocator)
-    os.make_directory_all(build_output)
-
-    _ = os.write_entire_file(ninja_file_path, strings.to_string(sb))
+    ninja_file_path := os.join_path({build_output, "build.ninja"}, context.temp_allocator) or_return
+    os.write_entire_file(ninja_file_path, strings.to_string(sb)) or_return
+    return
 }
 
-generate_ninja_file_single_target :: proc(target: Odin_Target) {
+generate_ninja_file_single_target :: proc(target: Odin_Target) -> (err: Error) {
     if target.day != 0 && target.year != 0 {
-        generate_ninja_file_many_targets({target})
+        generate_ninja_file_many_targets({target}) or_return
         return
     }
 
     ext := get_executable_extension()
-    build_output, build_output_absolute := get_build_output()
+    build_output, build_output_absolute := get_build_output() or_return
     sb := strings.builder_make(context.temp_allocator)
 
     assert(os.is_absolute_path(target.file_path))
-    rel_path, _ := os.get_relative_path(build_output_absolute, target.file_path, context.temp_allocator)
+    rel_path := os.get_relative_path(build_output_absolute, target.file_path, context.temp_allocator) or_return
 
     ninja_content := """
         rule odin-build
@@ -66,9 +65,9 @@ generate_ninja_file_single_target :: proc(target: Odin_Target) {
         """
     fmt.sbprintfln(&sb, ninja_content, os.base(rel_path), ext, rel_path)
 
-    ninja_file_path, _ := os.join_path({build_output, "build.ninja"}, context.temp_allocator)
-    os.make_directory_all(build_output)
-    _ = os.write_entire_file(ninja_file_path, strings.to_string(sb))
+    ninja_file_path := os.join_path({build_output, "build.ninja"}, context.temp_allocator) or_return
+    os.write_entire_file(ninja_file_path, strings.to_string(sb)) or_return
+    return
 }
 
 generate_ninja_file :: proc {
@@ -76,8 +75,8 @@ generate_ninja_file :: proc {
     generate_ninja_file_many_targets,
 }
 
-build_ninja :: proc() {
-    build_output, _ := os.join_path({"build", "odin"}, context.temp_allocator)
+build_ninja :: proc() -> (err: Error) {
+    build_output := os.join_path({"build", "odin"}, context.temp_allocator) or_return
     desc := os.Process_Desc {
         command = {
             "ninja",
@@ -89,14 +88,10 @@ build_ninja :: proc() {
         stderr = os.stderr,
     }
 
-    process, start_err := os.process_start(desc)
-    if start_err != nil {
-        fatal_errorf("Failed to execute %v, error: %#v", desc.command[0], start_err)
-    }
-
-    state, wait_err := os.process_wait(process)
-    if wait_err != nil do fmt.panicf("Failed to wait for process: %v", wait_err)
+    process := os.process_start(desc) or_return
+    state := os.process_wait(process) or_return
     if state.exit_code != 0 do os.exit(state.exit_code)
+    return
 }
 
 needs_ninja :: proc(command: Command) -> bool {

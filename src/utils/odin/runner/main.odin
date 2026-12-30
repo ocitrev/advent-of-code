@@ -1,5 +1,6 @@
 package runner
 
+import "base:runtime"
 import "core:fmt"
 import "core:os"
 import "core:slice"
@@ -14,8 +15,31 @@ Command :: enum {
     Check,
 }
 
+Runner_Error :: enum {
+    Invalid_Argument,
+}
+
+Error :: union {
+    Runner_Error,
+    runtime.Allocator_Error,
+    os.Error,
+}
+
 main :: proc() {
-    rebuild_self_if_needed()
+    switch err in main_with_errors() {
+    case nil:
+        os.exit(0)
+    case Runner_Error:
+        fmt.eprintfln("ERROR: Invalid argument")
+    case os.Error, runtime.Allocator_Error:
+        fmt.eprintfln("ERROR: %#v", err)
+    }
+
+    os.exit(1)
+}
+
+main_with_errors :: proc() -> (err: Error) {
+    rebuild_self_if_needed() or_return
 
     if len(os.args) < 2 {
         print_usage()
@@ -26,16 +50,19 @@ main :: proc() {
 
     switch command {
     case "run":
-        run_command(os.args[2:], .Run)
+        run_command(os.args[2:], .Run) or_return
     case "test":
-        run_command(os.args[2:], .Test)
+        run_command(os.args[2:], .Test) or_return
     case "check":
-        run_command(os.args[2:], .Check)
-    case "help": fallthrough
+        run_command(os.args[2:], .Check) or_return
+    case "help":
+        print_usage()
     case:
         print_usage()
         os.exit(1)
     }
+
+    return
 }
 
 global_build_option := Build_Mode.Debug
@@ -80,19 +107,8 @@ parse_utils_file_path :: proc(file_path: string) -> (result: Odin_Target, ok: bo
     return
 }
 
-fatal_errorf :: proc(format: string, args: ..any) {
-    fatal_error(fmt.tprintf(format, ..args))
-}
-
-fatal_error :: proc(message: string) {
-    fmt.eprintfln("ERROR: %v", message)
-    os.exit(1)
-}
-
 @(require_results)
-parse_arguments :: proc(args: []string) -> Odin_Target {
-    target := Odin_Target{}
-
+parse_arguments :: proc(args: []string) -> (target: Odin_Target, err: Error) {
     for arg in args {
         switch arg {
         case "-h":
@@ -111,18 +127,21 @@ parse_arguments :: proc(args: []string) -> Odin_Target {
                 if target.year == 0 {
                     target.year = v
                 } else {
-                    fatal_errorf("Invalid argument: %v", v)
+                    err = Runner_Error.Invalid_Argument
+                    return
                 }
             } else if target.day == 0 {
                 target.day = v
             } else {
-                fatal_errorf("Invalid argument: %v", v)
+                err = Runner_Error.Invalid_Argument
+                return
             }
         } else if target, ok = parse_puzzle_file_path(arg); !ok {
             target, ok = parse_utils_file_path(arg)
 
             if !ok {
-                fatal_errorf("Invalid file-path \"%v\"", arg)
+                err = Runner_Error.Invalid_Argument
+                return
             }
         }
     }
@@ -134,30 +153,32 @@ parse_arguments :: proc(args: []string) -> Odin_Target {
         target.file_path, _ = os.get_absolute_path(target.file_path, context.temp_allocator)
     }
 
-    return target
+    return
 }
 
-run_command :: proc(args: []string, command: Command) {
-    target := parse_arguments(args)
+@require_results
+run_command :: proc(args: []string, command: Command) -> (err: Error) {
+    target := parse_arguments(args) or_return
 
     if len(target.file_path) == 0 {
         if target.year == 0 && target.day == 0 {
-            run_command_all(command)
+            run_command_all(command) or_return
             return
         }
 
         if target.day == 0 {
-            run_command_year(command, target.year)
+            run_command_year(command, target.year) or_return
             return
         }
     }
 
     if needs_ninja(command) {
-        generate_ninja_file(target)
-        build_ninja()
+        generate_ninja_file(target) or_return
+        build_ninja() or_return
     }
 
-    run_command_target(command, target)
+    run_command_target(command, target) or_return
+    return
 }
 
 Run_Option :: enum {
@@ -165,15 +186,18 @@ Run_Option :: enum {
     Batch,
 }
 
-run_command_target :: proc(command: Command, target: Odin_Target, run_option := Run_Option.None) {
+@require_results
+run_command_target :: proc(command: Command, target: Odin_Target, run_option := Run_Option.None) -> (err: Error) {
     switch command {
     case .Run:
-        execute_day(target, run_option)
+        execute_day(target, run_option) or_return
     case .Check:
-        check_day(target)
+        check_day(target) or_return
     case .Test:
-        test_day(target)
+        test_day(target) or_return
     }
+
+    return
 }
 
 sort_targets :: proc(targets: []Odin_Target) {
@@ -184,15 +208,15 @@ sort_targets :: proc(targets: []Odin_Target) {
     })
 }
 
-run_command_all :: proc(command: Command) {
+run_command_all :: proc(command: Command) -> (err: Error) {
     w := os.walker_create("src")
     defer os.walker_destroy(&w)
 
     targets := make([dynamic]Odin_Target, context.temp_allocator)
 
     for info in os.walker_walk(&w) {
-        if path, err := os.walker_error(&w); err != nil {
-            fmt.eprintfln("failed walking %s: %s", path, err)
+        if path, walk_err := os.walker_error(&w); err != nil {
+            fmt.eprintfln("failed walking %s: %s", path, walk_err)
             continue
         }
 
@@ -204,16 +228,18 @@ run_command_all :: proc(command: Command) {
     sort_targets(targets[:])
 
     if needs_ninja(command) {
-        generate_ninja_file(targets[:])
-        build_ninja()
+        generate_ninja_file(targets[:]) or_return
+        build_ninja() or_return
     }
 
     for target in targets {
-        run_command_target(command, target, .Batch)
+        run_command_target(command, target, .Batch) or_return
     }
+
+    return
 }
 
-run_command_year :: proc(command: Command, year: int) {
+run_command_year :: proc(command: Command, year: int) -> (err: Error) {
     start_dir, _ := os.join_path({"src", fmt.tprint(year)}, context.temp_allocator)
     w := os.walker_create(start_dir)
     defer os.walker_destroy(&w)
@@ -221,8 +247,8 @@ run_command_year :: proc(command: Command, year: int) {
     targets := make([dynamic]Odin_Target, context.temp_allocator)
 
     for info in os.walker_walk(&w) {
-        if path, err := os.walker_error(&w); err != nil {
-            fmt.eprintfln("failed walking %s: %s", path, err)
+        if path, walk_err := os.walker_error(&w); err != nil {
+            fmt.eprintfln("failed walking %s: %s", path, walk_err)
             continue
         }
 
@@ -234,13 +260,15 @@ run_command_year :: proc(command: Command, year: int) {
     sort_targets(targets[:])
 
     if needs_ninja(command) {
-        generate_ninja_file(targets[:])
-        build_ninja()
+        generate_ninja_file(targets[:]) or_return
+        build_ninja() or_return
     }
 
     for target in targets {
-        run_command_target(command, target, .Batch)
+        run_command_target(command, target, .Batch) or_return
     }
+
+    return
 }
 
 @(require_results)
@@ -252,7 +280,7 @@ get_executable_extension :: proc() -> string {
     }
 }
 
-execute_day :: proc(target: Odin_Target, run_option: Run_Option) {
+execute_day :: proc(target: Odin_Target, run_option: Run_Option) -> (err: Error) {
     if target.year == 0 && target.day == 0 {
         fmt.println("WARNING: Nothing to run")
         return
@@ -264,11 +292,12 @@ execute_day :: proc(target: Odin_Target, run_option: Run_Option) {
         fmt.tprintf("%v-%v%v", target.year, target.day, get_executable_extension()),
     }
 
-    exe_path, _ := os.join_path(parts[:], context.temp_allocator)
-    run_exe(exe_path, run_option)
+    exe_path := os.join_path(parts[:], context.temp_allocator) or_return
+    run_exe(exe_path, run_option) or_return
+    return
 }
 
-test_day :: proc(target: Odin_Target) {
+test_day :: proc(target: Odin_Target) -> (err: Error) {
     command := []string{
         "odin",
         "test",
@@ -287,16 +316,12 @@ test_day :: proc(target: Odin_Target) {
         stderr = os.stderr,
     }
 
-    process, start_err := os.process_start(desc)
-    if start_err != nil {
-        fatal_errorf("Failed to execute %v, error: %#v", desc.command[0], start_err)
-    }
-
-    _, wait_err := os.process_wait(process)
-    if wait_err != nil do fmt.panicf("Failed to execute: %v", wait_err)
+    process := os.process_start(desc) or_return
+    _ = os.process_wait(process) or_return
+    return
 }
 
-check_day :: proc(target: Odin_Target) {
+check_day :: proc(target: Odin_Target) -> (err: Error) {
     command := []string{
         "odin",
         "check",
@@ -317,14 +342,9 @@ check_day :: proc(target: Odin_Target) {
         stderr = os.stderr,
     }
 
-    process, start_err := os.process_start(desc)
-
-    if start_err != nil {
-        fatal_errorf("Failed to execute %v, error: %#v", desc.command[0], start_err)
-    }
-
-    _, wait_err := os.process_wait(process)
-    if wait_err != nil do fmt.panicf("Failed to execute: %v", wait_err)
+    process := os.process_start(desc) or_return
+    _ = os.process_wait(process) or_return
+    return
 }
 
 Build_Mode :: enum {
@@ -344,7 +364,7 @@ get_build_option :: proc() -> string {
     return {}
 }
 
-run_exe :: proc(exe_path: string, option: Run_Option) {
+run_exe :: proc(exe_path: string, option: Run_Option) -> (err: Error) {
     desc := os.Process_Desc {
         command = {exe_path},
         stdout = os.stdout,
@@ -354,14 +374,9 @@ run_exe :: proc(exe_path: string, option: Run_Option) {
     if option == .Batch do os.set_env("AOC_BATCH", "1")
     defer if option == .Batch do os.unset_env("AOC_BATCH")
 
-    process, start_err := os.process_start(desc)
-
-    if start_err != nil {
-        fatal_errorf("Failed to execute %v, error: %#v", desc.command[0], start_err)
-    }
-
-    _, wait_err := os.process_wait(process)
-    if wait_err != nil do fmt.panicf("Failed to execute: %v", wait_err)
+    process := os.process_start(desc) or_return
+    _ = os.process_wait(process) or_return
+    return
 }
 
 print_usage :: proc() {
