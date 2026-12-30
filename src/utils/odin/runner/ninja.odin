@@ -17,8 +17,9 @@ generate_ninja_file_many_targets :: proc(targets: []Odin_Target) -> (err: Error)
     ext := get_executable_extension()
 
     ninja_content := """
+        opt = %v
         rule odin-build
-            command = odin build $in -file -out:$out -export-dependencies:make -export-dependencies-file:$out.d %v
+            command = odin build $in -file -out:$out -export-dependencies:make -export-dependencies-file:$out.d $opt
             depfile = $out.d
             deps = gcc
         """
@@ -35,6 +36,11 @@ generate_ninja_file_many_targets :: proc(targets: []Odin_Target) -> (err: Error)
         fmt.sbprintf(&sb, "build %v-%v%v", target.year, target.day, ext)
         if add_pdb do fmt.sbprintf(&sb, " | %v-%v%v", target.year, target.day, ".pdb")
         fmt.sbprintfln(&sb, ": odin-build %v", rel_path)
+
+        // ce puzzle est trop lent en debug
+        if target.year == 2015 && target.day == 4 {
+            fmt.sbprintfln(&sb, "    opt = -o:speed")
+        }
     }
 
     ninja_file_path := os.join_path({build_output, "build.ninja"}, context.temp_allocator) or_return

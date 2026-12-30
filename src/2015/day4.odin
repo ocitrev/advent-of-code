@@ -12,11 +12,10 @@ main :: proc() {
     utils.print_title(2015, 4, "The Ideal Stocking Stuffer")
     input := strings.trim_right(INPUT, "\n")
 
-    part1 := part1(input)
+    part1, part2 := process(input)
     utils.print_ans(.Part1, part1)
     assert(117_946 == part1)
 
-    part2 := part2(input)
     utils.print_ans(.Part2, part2)
     assert(3_938_038 == part2)
 }
@@ -52,36 +51,24 @@ mine_from_context :: proc(ctx: md5.Context, n: int) -> [16]u8 {
     return digest
 }
 
-part1 :: proc(key: string) -> int {
+// TODO(eb): implement du multi-threading
+process :: proc(key: string) -> (part1, part2: int) {
     ctx := init_hash(key)
 
-    n := 0
-    for {
+    for n := 0; true; n += 1 {
         h := mine_from_context(ctx, n)
+
         if h[0] == 0 && h[1] == 0 && h[2] >> 4 == 0 {
-            break
-        }
+            if part1 == 0 do part1 = n
 
-        n += 1
+            if h[2] == 0 {
+                part2 = n
+                return
+            }
+        }
     }
 
-    return n
-}
-
-part2 :: proc(key: string) -> int {
-    ctx := init_hash(key)
-
-    n := 0
-    for {
-        h := mine_from_context(ctx, n)
-        if h[0] == 0 && h[1] == 0 && h[2] == 0 {
-            break
-        }
-
-        n += 1
-    }
-
-    return n
+    return
 }
 
 import "core:testing"
