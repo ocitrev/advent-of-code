@@ -7,6 +7,7 @@ import "core:strings"
 
 INPUT :: #load("../../inputs/2015/day4.txt", string)
 
+@(tag="release")
 main :: proc() {
     // https://adventofcode.com/2015/day/4
     utils.print_title(2015, 4, "The Ideal Stocking Stuffer")

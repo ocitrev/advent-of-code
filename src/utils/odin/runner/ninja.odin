@@ -1,6 +1,9 @@
 package runner
 
 import "core:fmt"
+import "core:mem"
+import "core:odin/ast"
+import "core:odin/parser"
 import "core:os"
 import "core:strings"
 
@@ -8,6 +11,37 @@ get_build_output :: proc() -> (build_output, build_output_absolute: string, err:
     build_output = os.join_path({"build", "odin"}, context.temp_allocator) or_return
     os.make_directory_all(build_output) or_return
     build_output_absolute = os.get_absolute_path(build_output, context.temp_allocator) or_return
+    return
+}
+
+find_tag :: proc(file_path: string) -> (tag: string, found: bool) {
+    arena: mem.Dynamic_Arena
+    mem.dynamic_arena_init(&arena)
+    defer mem.dynamic_arena_destroy(&arena)
+    context.allocator = mem.dynamic_arena_allocator(&arena)
+
+    file_data, read_err := os.read_entire_file(file_path, context.allocator)
+    if read_err != nil do return
+
+    file := new(ast.File)
+    file.src = cast(string)file_data
+    p := parser.default_parser()
+    parser.parse_file(&p, file) or_return
+
+    for decl in file.decls {
+        vd := decl.derived.(^ast.Value_Decl) or_continue
+        for attr in vd.attributes {
+            if attr.tok != .At do continue
+
+            source_text := file.src[attr.pos.offset:attr.end.offset]
+            if strings.has_prefix(source_text, "@(tag=\"") {
+                tag = strings.trim_right(source_text[7:], "\")")
+                found = true
+                return
+            }
+        }
+    }
+
     return
 }
 
@@ -34,12 +68,20 @@ generate_ninja_file_many_targets :: proc(targets: []Odin_Target) -> (err: Error)
         assert(os.is_absolute_path(target.file_path))
         rel_path := os.get_relative_path(build_output_absolute, target.file_path, context.temp_allocator) or_return
         fmt.sbprintf(&sb, "build %v-%v%v", target.year, target.day, ext)
-        if add_pdb do fmt.sbprintf(&sb, " | %v-%v%v", target.year, target.day, ".pdb")
+
+        force_release := false
+        if tag, tag_found := find_tag(target.file_path); tag_found {
+            force_release = tag == "release"
+        }
+
+        if add_pdb && !force_release {
+            fmt.sbprintf(&sb, " | %v-%v%v", target.year, target.day, ".pdb")
+        }
+
         fmt.sbprintfln(&sb, ": odin-build %v", rel_path)
 
-        // ce puzzle est trop lent en debug
-        if target.year == 2015 && target.day == 4 {
-            fmt.sbprintfln(&sb, "    opt = -o:speed")
+        if force_release {
+            fmt.sbprintln(&sb, "    opt = -o:speed")
         }
     }
 
